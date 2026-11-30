@@ -1,0 +1,6 @@
+== lake env leanchecker OneAgentGate.Solution
+exit 0
+== lake env leanchecker --paranoid OneAgentGate.Solution
+exit 0
+== lake env leanchecker-paranoid OneAgentGate.Solution
+exit 0

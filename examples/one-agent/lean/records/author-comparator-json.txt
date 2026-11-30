@@ -1,0 +1,72 @@
+{"version": "0.1.0",
+ "sandboxed": true,
+ "report":
+ {"resolve_dependencies":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "kernel_reports":
+  {"Lean default":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+  "export_solution":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "export_challenge":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "config":
+  {"theorem_names":
+   ["OneAgent.G1",
+    "OneAgent.G2_chain",
+    "OneAgent.G2_chain_word",
+    "OneAgent.G2_past",
+    "OneAgent.G2_one",
+    "OneAgent.read_recorded",
+    "OneAgent.record_grows",
+    "OneAgent.reader_bound",
+    "OneAgent.clock_up",
+    "OneAgent.clock_under",
+    "OneAgent.clock_order",
+    "OneAgent.top_wrong_disorder",
+    "OneAgent.no_time_bound",
+    "OneAgent.G1_tight_two",
+    "OneAgent.G3",
+    "OneAgent.G3_instance",
+    "OneAgent.G3_beneath_twice",
+    "OneAgent.G4_vouch",
+    "OneAgent.G4_word",
+    "OneAgent.G4_needs_above",
+    "OneAgent.G4_again_vouch",
+    "OneAgent.G4_again_word",
+    "OneAgent.looked_sees",
+    "OneAgent.found_after_looked",
+    "OneAgent.G5_never",
+    "OneAgent.G5_own",
+    "OneAgent.G5_reads",
+    "OneAgent.G6_edge",
+    "OneAgent.reader_reads",
+    "OneAgent.G1_tight_three",
+    "OneAgent.G2_one_tight_four",
+    "OneAgent.G3_beneath_twice_three",
+    "OneAgent.G4_needs_above_once",
+    "OneAgent.G4_needs_head_right",
+    "OneAgent.G4_needs_one_life",
+    "OneAgent.one_late_write"],
+   "solution_module": "OneAgentGate.Solution",
+   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+   "definition_names": null,
+   "challenge_module": "OneAgentGate.Challenge"},
+  "compare_statements":
+  {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "build_solution":
+  {"output":
+   {"proc":
+    {"stdout":
+     "✔ [7/32] Built OneAgentGate.Proofs.Basic (1.5s)\n✔ [9/32] Built OneAgentGate.Proofs.Tools (293ms)\n✔ [11/32] Built OneAgentGate.Proofs.Local (1.0s)\n✔ [13/32] Built OneAgentGate.Proofs.InvA (411ms)\n✔ [15/32] Built OneAgentGate.Proofs.OneStep (602ms)\n✔ [17/32] Built OneAgentGate.Proofs.Own (448ms)\n✔ [19/32] Built OneAgentGate.Proofs.Descent (1.2s)\n✔ [21/32] Built OneAgentGate.Proofs.Reader (433ms)\n✔ [23/32] Built OneAgentGate.Proofs.Once (832ms)\n✔ [25/32] Built OneAgentGate.Proofs.Runs (3.9s)\n✔ [27/32] Built OneAgentGate.Proofs.Clock (6.3s)\n✔ [29/32] Built OneAgentGate.Proofs.RunsMore (9.1s)\n✔ [31/32] Built OneAgentGate.Solution (351ms)\nBuild completed successfully (32 jobs).\n",
+     "stderr": ""}},
+   "judgement": "success"},
+  "build_challenge":
+  {"output":
+   {"proc":
+    {"stdout":
+     "✔ [3/8] Built OneAgentGate.Model (1.1s)\n✔ [5/8] Built OneAgentGate.Claims (204ms)\n⚠ [7/8] Built OneAgentGate.Challenge (305ms)\nwarning: OneAgentGate/Challenge.lean:39:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:51:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:61:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:72:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:85:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:98:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:105:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:120:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:137:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:150:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:156:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:163:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:173:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:184:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:194:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:205:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:219:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:235:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:242:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:255:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:267:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:286:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:295:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:312:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:323:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:335:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:348:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:362:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:384:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:396:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:407:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:418:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:440:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:451:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:459:8: declaration uses `sorry`\nwarning: OneAgentGate/Challenge.lean:475:8: declaration uses `sorry`\nBuild completed successfully (8 jobs).\n",
+     "stderr": ""}},
+   "judgement": "success"}},
+ "judgement": "accepted"}

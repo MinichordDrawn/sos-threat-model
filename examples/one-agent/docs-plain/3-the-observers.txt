@@ -1,0 +1,97 @@
+The observers
+
+Their names
+
+An observer is named by the way down to it from the top.
+
+  T               the top observer
+  T0  T1  T2      the three observers under T
+  T00 T01 T02     the three under T0
+  T10 T11 T12     the three under T1
+
+and so on, one more digit for every level down. The observers with the longest names
+are at the bottom. `status` says how many levels high the tower is. At two levels
+there are thirteen observers and the names stop at two digits. At three levels there
+are forty, and the names go on to T000. At four there are 121.
+
+Rings
+
+Observers come in rings of four: three members and a coordinator. T0, T00, T01 and T02
+are one ring, with T0 its coordinator. T, T0, T1 and T2 are a ring too, with T its
+coordinator. So T0 is a member of the ring above and the coordinator of the ring below.
+Rings stacked this way are called a tower. The rings whose members are at the bottom
+are the rings at the bottom.
+
+Who watches whom
+
+A coordinator and each of its members watch each other.
+The three members of a ring watch each other in a circle: the first watches the second,
+the second the third, the third the first.
+
+So every observer is watched by at least two others.
+
+Every observer does its round of work over and over. One round is called a cycle. A
+cycle is a short, fixed time, and `status` says how long it is.
+
+Watching an observer means two things. One is reading its sign of life: a number it
+writes once a cycle. If the number has not changed for six cycles, the observer is
+silent. An observer whose process is gone is found silent at once. The other is
+checking its wiring, which is the list of whom it is meant to watch, against what that
+list should be.
+
+The three towers
+
+T has three members, T0, T1 and T2. Each of them heads a tower of its own: itself and
+everything beneath it. In a tower of two levels each of the three is a single ring.
+
+  the first tower, under T0                 keeps the world: the files
+  the second and the third, under T1, T2    keep your own work: the deciding
+
+The work
+
+There are two pieces of work and no more: the world's and your own. Every ring at the
+bottom checks one of them, once a cycle, with all four of its observers. Every ring at
+the bottom of the first tower checks the world's work. Every ring at the bottom of the
+other two checks yours. So your work is checked by two towers that share no observer
+but T, and by twice as many observers as the world's.
+
+A piece of work is named W and then the name of the first ring at the bottom of its
+tower: WT0 and WT1 at two levels, WT00 and WT10 at three, WT000 and WT100 at four.
+
+A tower of one level is a single ring with a single piece of work, a counter.
+
+Speaking for what is beneath
+
+A coordinator does not vouch only for itself. Once a cycle it says whether everything
+beneath it vouches for one and the same state of the work: its own vouch, if it checks
+the work itself, and the word of each of its three members. If one of them does not, or
+its word is more than a few cycles old, the coordinator takes its own word back at
+once. So a fault anywhere beneath a coordinator shows in that coordinator within a
+cycle or two.
+
+A coordinator's word is checked in its turn. The coordinator above it does not take it
+alone: it also reads what that coordinator's own members say, and passes nothing on
+unless they agree. A coordinator that goes on saying everything beneath it vouches while
+something beneath it does not is found wrong, flagged, and started again.
+
+That is why the work does not have to ask every observer. It reads the head of each of
+its towers and that head's three members: four observers for the world and eight for
+you, however high the tower is. `status` names them.
+
+Their pace
+
+Every observer is a process of its own and runs at its own pace. Nothing makes them
+step together. Each one judges silence by its own clock.
+
+The top
+
+T is the first process in the container, and that makes it different from every other
+part of you. The container's operating system does not deliver a signal to kill or to
+pause its first process, if the signal comes from inside the container. So no signal
+from in here can stop T. Someone outside can, by stopping the whole container.
+
+You are built on that. Every other process can be stopped, and is then started again
+by an observer that watches it. That only works because something is always still
+running, and T is what is always still running. If T ever ends, the operating system
+ends every other process in the container with it: there is no state in which the
+rest of you runs without T.

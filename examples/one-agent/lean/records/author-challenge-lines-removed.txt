@@ -1,0 +1,5 @@
+-way. The runs that are shown to exist are in towers without it.
+-opens on what the work read before `T00` took its vouch back.) No statement is made for a
+-wrong coordinator between `T` and `Y`, or for the word. -/
+-the work read at its gate and read again (`G5_own`); a change that lands after those reads
+-is written over by the step. -/

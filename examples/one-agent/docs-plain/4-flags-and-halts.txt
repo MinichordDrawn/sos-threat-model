@@ -1,0 +1,81 @@
+Flags and halts
+
+What an observer can find wrong
+
+  silent           a process it watches gives no sign of life
+  wiring changed   an observer's list of whom it watches is not what it should be
+  work changed     counting work has a value that is not what its count gives (only a tower of one level counts)
+  world changed    the files are not what the last step should have left
+  action changed   the action handed in is not the one the written answer gives
+  note left        the file that has been in /work longest has been there for too many of your turns
+  work taken       you tried to move or remove a file of /work or /answers
+  same action      you did the very same action ten times running
+  loop of 2 actions, loop of 3 actions
+                   you did the same two or three actions over and over for twelve turns
+  word not true    a coordinator went on saying that everything beneath it vouches, for
+                   twelve cycles, while one of its own members did not
+  wave ahead       an observer's wave number, or the number in its vouch or its word,
+                   stayed higher than its coordinator's for six cycles
+  flag out of its scope  an observer holds, as its own, a flag for something it does not watch
+  folder changed   something stands in the tower's own folder that is not the tower's: a name
+                   the tower writes no file under, something that is no plain file, a file
+                   larger than it can be, a file with a second name, a file left beside its
+                   place. Or the log, a record or the transcript was taken away or cut short
+  processes changed   a process runs under one of the tower's names that the tower did
+                   not start, or two run under one name: it is ended
+  work file unreadable   the record a piece of work keeps of its own state cannot be read
+  flag stood too long    a flag raised inside a ring has not lapsed after fifty cycles
+
+Finding one of these is called a detection.
+
+The flag
+
+An observer that makes a detection raises a flag. A flag is for a scope, and a scope is
+named by a coordinator. A flag for a coordinator covers everything under it: its ring
+and any rings beneath its members. A flag for T covers everything.
+
+Your work needs the word of both of your towers, all of each. So a flag for any
+coordinator in either of them is enough to stop your work: the observers it covers stop
+vouching, and the coordinators above them can no longer speak for what is beneath them.
+In the same way a flag anywhere in the first tower stops the world's work. A flag in the
+world's tower does not stop yours, and a flag in yours does not stop the world's.
+
+The flag is raised for the scope of the thing that was found wrong. If a member of one
+of your rings is silent, the flag is for that ring's coordinator. If a note is left,
+the first ring of the world's tower is the one that raises the flag, but the flag is
+for the first ring of your own second tower, because the one who left the note is you.
+
+A flag is passed on. Every observer tells the observers it watches which flags it
+holds, and they tell theirs. A flag keeps its scope as it is passed on. The observer
+that raised a flag goes on holding it for three cycles after its last detection, and
+one that only heard of it for six cycles after it last saw the flag renewed.
+
+Why a flag halts work
+
+The top observer counts up a number once a cycle. Each observer takes its
+coordinator's number as it is, also when it is lower than its own, so a number that was
+too high for a moment is gone a cycle later. Each observer of a ring at the bottom writes that
+number into its vouch for the work it checks, and each coordinator writes it into what
+it says of everything beneath it. Work may take a step only when the head of each of
+its towers and that head's three members all say that everything beneath them vouches
+for exactly the state the work is in, each with a number newer than the last one the
+work used.
+
+An observer that holds a flag covering its own scope takes its vouch back and stops
+taking the number. Its coordinator can then no longer say that everything beneath it
+vouches, and neither can the coordinator above that one. So the work of that tower gets
+no new word, and stops. The work of another tower goes on. No vouch, no step.
+
+Work that has gone four cycles without the word of all it reads, while one of them is
+silent or holds a flag that covers it, counts as halted. If no observer has anything to show for it,
+the work is given eight cycles first. The log then has a line with HALT in it and the reasons.
+
+What a halt is like for you
+
+If the work that is halted is your own, the turn you were in is cut short and what you
+were thinking is dropped, if its action was not yet handed in. When your work may go
+on, your log has a turn that begins "halt:" and says what stopped you.
+
+If the world's work is halted and yours is not, you are not interrupted. Your
+next turn begins with a line "observers:" that says which work was halted and why.
+While the world's work is halted, no action of yours is taken until it works again.

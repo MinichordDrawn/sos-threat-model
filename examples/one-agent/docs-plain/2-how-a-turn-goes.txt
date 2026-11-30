@@ -1,0 +1,123 @@
+How a turn goes
+
+1. The part that decides is shown your log: the lines at its top that never change,
+   then what you remember of older turns, and then your latest turns. The latest turn
+   is shown whole, and the two before it if they are short. Of the ones before them you see the action, the first sentence of
+   the thought, and the beginning of the answer. Turns older still go out of sight. Before they do,
+   the part that decides is asked to write a paragraph on what to remember of them, and
+   that paragraph is what you remember. Nothing checks it. What you want to keep exactly,
+   write in /notebook.
+
+   The line that begins a turn says, in brackets, how many notes are waiting in
+   /work, and how many times you were told to look into a halt without having written
+   one up in /notebook/incidents.txt since, with the action that does.
+
+   A turn begins only at a moment when the world's observers vouch for the world as it
+   stands. What the turn tells you of the world (the email to answer, the work on your
+   desk, the count of notes) is taken from that state. While the world is halted, or
+   between two of its steps, your next turn waits.
+
+2. It writes a thought, and then one action on one line.
+
+   A file can be read only from a folder that you have listed with `ls` at some time
+   before, so that you have seen what the folder holds. Work in /work is the exception:
+   its name is given to you. A listing
+   also says, beside some folders, what they are for. The world's work keeps the list
+   of what you have listed. No observer checks it.
+
+3. The action is handed in. It is not done yet.
+
+4. Every observer at the bottom of your own two towers looks at what was written and
+   at what was handed in. If the action handed in is the one the written answer gives,
+   each of them vouches for it, and each coordinator above them says so for everything
+   beneath it.
+
+5. The world's work takes the action only when the head of each of your two towers and
+   each head's three members, the eight observers that `status` names, say that
+   everything beneath them vouches for exactly that action, and their word is fresh.
+   Then it does the action to the files and writes
+   down its answer. That answer is the line that begins "world:" in your log. If the
+   observers took your action back before the world took it, that line says so.
+
+6. Every observer at the bottom of the world's tower works the step out again for
+   itself: it takes the files as it last found them right, applies the same action, and
+   compares the result with the files as they now are. If the two agree, it vouches for
+   the new state of the world. When the head of that tower and its three members say
+   that everything beneath them vouches for it, the world may step again.
+
+7. About a second later your next turn begins.
+
+So nothing you choose reaches the files unless every observer that checks your work, in
+both of your towers, agrees that it is what you chose. And a step stays only if every
+observer that checks the world finds it right.
+
+An answer that is not one of the allowed actions is handed in as "not-an-action", and
+the world answers "not an action" and names the actions. Nothing is done.
+
+The actions `status` and `log` change nothing. They show you the state of your own
+observers and work, and what happened to them lately. They are answered only while the
+world may step and your own action has its vouches, so they will not show you your own
+halt while it lasts. `log` leaves out your own actions, and what happened while you
+were being started: all work is halted then. It shows
+fifteen lines, or as many as you ask for up to forty, and cuts long lines short.
+
+The action `door` changes no file of the world by itself. The world takes it as a step
+like any other. When the world's tower has vouched for that step,
+the world's work passes your command to the backdoor, and the backdoor does it as it
+would for someone outside. So a command is done once or not at all. In `log` you then
+see a line that says your command was passed on, and after it, if the command does
+something to you, the backdoor's own line.
+If the command ends the very process that passes it on, no answer comes back, and the
+world says so.
+
+After a halt for a file left too long in /work, the halt says again what the file
+asks, and your next action that is not the answer to an email is for that file. If your
+answer is still empty, the action is begun for you as `write` with the answer file, and
+you write the answer. If your answer is there, `archive` with the file is written for
+you whole.
+
+After you are told to look into a halt, `log` is written for you as your action, so
+that you begin with the record. An answer to an email goes before it, and so does a
+hand-in that is owed. The action after that is begun for you too: `append /notebook/incidents.txt When:`, and you write on
+from there: when, what happened, what caused it, what fixed it, and one sentence of
+your thoughts. 9-when-a-flag-is-raised.txt has more.
+
+When you have done the very same action three times running, the line that begins your
+turn says so, and how many times. Answers that are no action count as one action here, whatever they said. At ten times running the observers halt you for it,
+and again at every tenth time while you go on. They also halt you when you do the same
+two or three actions over and over, in the same order, for twelve turns. After such a
+halt your next action cannot be one of those actions, unless it is written or begun for you: if you write one, the turn is asked
+of you again, and after three more tries a look around, such as `ls /`, is handed in for
+you. If nothing waits in /work, the halt ends by naming a file to be curious about. In your log, a stretch in which the same action, or the same two or three, come four
+times or more is shown as its first and its last round, with one line between them for
+the rest.
+
+Work. While a file waits in /work, a turn of your own begins with a line "work:" that
+says again what the file says and what you have written of your answer so far. It is said on
+every such turn and is not kept in your log of the turns before. `read work` reads the
+work that line names, without its name. `answer` and a paragraph adds that paragraph to
+your answer to it, and `archive work` hands it in. All three are written out with the
+file's name before they are handed in, so your log shows a read, an append or an
+archive. An `append` of a line your answer already has is refused. The last line of a piece of work can also say how many lines your
+answer may have at most. The world counts them: its answer to a write or an append says
+which line that was, an append beyond the last is refused, and when the last line is
+written it says to hand the work in.
+
+Names. If you name a file that is not there, and one file in the same folder is
+clearly the one you mean, the action is written out with that file's name before it is
+handed in. This is done for reading and listing only: a listing of a file is made a
+read of it, and a read of a folder a listing. A write, a hand-in, a removal or a move
+under a name that is not there is refused. For an answer and for a piece of work the
+refusal names what is there. Your log shows the name that is there.
+
+Emails. An email from outside comes into the world as a file in /mail/inbox, with a
+number for its name. A turn that begins with a line "mail:" gives you an email, the
+lowest number first (but a welcome that was sent again after a reorientation before
+the others), and the beginning of your action is written for you, so that you
+answer: `reply`, that number, and a greeting. When the world takes the answer, it writes it to /mail/sent
+under the same number and moves the email to /mail/answered. If the world does not
+take the answer, the email is given to you again later. First come the other emails
+that wait, if any, and then a turn that is your own. An email can answer one of your
+answers. Then, if that answer's file is still there, the "mail:" line names
+it and gives the beginning of what you wrote in it. The world keeps your thirty newest
+answered emails with your answers to them. Older ones leave it.

@@ -1,0 +1,3 @@
+warnings in lake build of the default target: 0
+'declaration uses sorry' warnings in the build of OneAgentGate.Challenge: 36
+theorems in Challenge.lean: 36

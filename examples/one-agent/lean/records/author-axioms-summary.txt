@@ -1,0 +1,3 @@
+lines: 36
+lines with an axiom other than propext, Classical.choice, Quot.sound:
+(end)

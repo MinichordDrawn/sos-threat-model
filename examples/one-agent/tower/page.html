@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Agent</title>
+<style>
+/* A view and a backdoor. The tower runs in the container. This page draws what it is sent,
+   shows the files the agent lives among, and sends back what is typed at the backdoor. */
+:root {
+  color-scheme: dark;
+  --night: #1c2a3a; --deep: #0f1822; --silk: #dfe8ec; --dim: #8ea2b0; --line: rgba(223, 232, 236, 0.16);
+  --panel: #15202c; --accent: #ffc86b; --ok: #7fd1ae; --alarm: #ff7a8a; --bad: #d48bff; --heard: #6fb4ff;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--deep); color: var(--silk); font: 1rem/1.5 var(--text);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+button, input, textarea { font: inherit; color: inherit; }
+.mailapp { display: grid; grid-template-columns: 9.5rem minmax(11rem, 17rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); width: 100%; min-height: 0; }
+.mfolders { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.625rem; border-right: 1px solid var(--line); min-height: 0; overflow: auto; }
+.mfolders button { display: flex; justify-content: space-between; text-align: left; background: none; border: 0; border-radius: 0.5rem; padding: 0.3rem 0.625rem; color: var(--dim); }
+.mfolders button:hover { color: var(--silk); }
+.mfolders button.on { background: var(--night); color: var(--silk); }
+.mfolders button.primary { justify-content: center; margin-bottom: 0.5rem; border-radius: 999px; background: var(--accent); color: var(--deep); font-weight: 600; }
+.mfolders small { color: var(--accent); font-weight: 600; }
+.mfolders .hint { margin-top: auto; font-size: 0.8125rem; }
+.mlist { min-height: 0; overflow: auto; border-right: 1px solid var(--line); }
+.mrow { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0.5rem 0.75rem; }
+.mrow:hover { background: rgba(223, 232, 236, 0.05); }
+.mrow.on { background: rgba(255, 200, 107, 0.12); }
+.mrow .who { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--dim); font-size: 0.8125rem; }
+.mrow .subj, .mrow .snip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mrow .snip { color: var(--dim); font-size: 0.875rem; }
+.mrow.unread .subj, .mrow.unread .who span:first-child { font-weight: 700; color: var(--silk); }
+.mrow .chip { color: var(--accent); }
+.mrow .chip.done { color: var(--ok); }
+.mlist .none, #worklist .none { color: var(--dim); padding: 0.75rem; }
+.mread { min-width: 0; min-height: 0; padding: 0.875rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+#mview { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+#mview[hidden] { display: none; }
+#mview > * { flex: none; }
+.msg { border: 1px solid var(--line); border-radius: 0.625rem; padding: 0.5rem 0.75rem; background: var(--night); }
+.msg.theirs { border-left: 3px solid var(--ok); }
+.msg .body { margin: 0.25rem 0 0; }
+#answer { flex: none; display: flex; flex-direction: column; gap: 0.375rem; }
+#answer[hidden] { display: none; }
+#answer textarea { min-height: 4.5rem; resize: none; line-height: 1.5; background: var(--deep); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.4rem 0.6rem; color: var(--silk); font-size: 1rem; }
+#answer .row { align-items: center; }
+.mread h4 { margin: 0; font-size: 1.125rem; }
+.mread .meta { color: var(--dim); font-size: 0.875rem; }
+.mread .body { margin: 0.5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.mread .quote { margin-top: 0.5rem; border-left: 3px solid var(--line); padding-left: 0.75rem; color: var(--dim); }
+.mread .quote .body { margin: 0.25rem 0; }
+.mread .wait { color: var(--accent); }
+.mread .hint, .workapp .hint { margin: 0; }
+#compose { display: flex; flex-direction: column; gap: 0.375rem; flex: 1 1 auto; min-height: 0; }
+#compose[hidden] { display: none; }
+#compose label { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; color: var(--dim); font-size: 0.875rem; }
+#compose input, #compose textarea, #desk input, #desk textarea { background: var(--deep); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.4rem 0.6rem; min-width: 0; color: var(--silk); font-size: 1rem; }
+#compose input:disabled { opacity: 0.6; }
+#compose textarea { flex: 1 1 7rem; min-height: 7rem; resize: none; line-height: 1.5; }
+#compose .row, #desk .row { align-items: center; }
+.workapp label.auto { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.workapp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 1.25rem; width: 100%; min-height: 0; padding: 0.75rem 1.25rem; overflow: auto; }
+.workapp section { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.workapp h3 { margin: 0.25rem 0 0; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+#worklist { display: flex; flex-direction: column; overflow: auto; }
+#worklist button { display: flex; justify-content: space-between; gap: 0.5rem; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0.375rem 0.25rem; font-family: var(--mono); color: var(--accent); }
+#worklist button small { color: var(--dim); }
+#desk { display: flex; flex-direction: column; gap: 0.375rem; flex: 1 0 auto; min-height: 0; }
+#workdrafts { background: var(--night); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.35rem 0.5rem; color: var(--silk); font: inherit; min-width: 0; max-width: 100%; }
+#desk .name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-family: var(--mono); color: var(--dim); }
+#desk .name input { flex: 1 1 9rem; min-width: 9rem; }
+#desk .name .limit { flex: none; font-family: var(--text); font-size: 0.875rem; white-space: nowrap; }
+#desk .name .limit input { flex: none; width: 5.5rem; min-width: 0; }
+#desk .name .limit #putlines { width: 4rem; }
+#desk textarea { flex: 1 1 8rem; min-height: 8rem; resize: none; font: 0.9375rem/1.5 var(--mono); }
+#desk textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
+#worklist { flex: none; overflow: visible; }
+.worklists { overflow: auto; }
+#handed { flex: none; display: flex; flex-direction: column; }
+#handed .none { color: var(--dim); }
+.hand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; padding: 0.375rem 0.25rem; border-bottom: 1px solid var(--line); }
+.hand button { background: none; border: 0; padding: 0; text-align: left; font-family: var(--mono); color: var(--accent); overflow-wrap: anywhere; }
+.hand button.answer { color: var(--ok); }
+.hand button:hover, #worklist button:hover { text-decoration: underline; }
+.hand .meta { color: var(--dim); font: 0.8125rem/1.4 var(--mono); }
+@media (max-width: 900px) { .mailapp, .workapp { grid-template-columns: minmax(0, 1fr); } }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { margin: 0; font: 700 1.5rem/1.2 var(--text); letter-spacing: -0.01em; }
+h2 { margin: 0; font: 600 0.8125rem/1.4 var(--text); text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
+p { margin: 0; }
+
+/* ---- the bar at the top: what the tower is doing, in one line */
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.75rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--line); }
+.clock { color: var(--dim); font-variant-numeric: tabular-nums; }
+.clock b { color: var(--accent); font: 600 1.375rem/1 var(--text); margin-right: 0.3rem; }
+#ribbon { flex: 1 1 22rem; min-width: 0; padding: 0.375rem 0.875rem; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ribbon.alarm { border-color: var(--alarm); color: var(--alarm); }
+.stats { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; }
+.stats div { display: flex; align-items: baseline; gap: 0.4rem; }
+.stats dt { color: var(--dim); font-size: 0.875rem; }
+.stats dd { margin: 0; font: 600 1.0625rem/1 var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---- three columns: the tower, the files and the backdoor, the agent */
+main { display: grid; grid-template-columns: clamp(15rem, 17vw, 21rem) minmax(0, 1fr) clamp(21rem, 27vw, 36rem); gap: 0.75rem; padding: 0.75rem; min-height: 0; }
+.col { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.card { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+.card > header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.5rem 0.875rem; border-bottom: 1px solid var(--line); }
+.card > .body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0.75rem 0.875rem; }
+.left { overflow: auto; }
+.left .card { flex: none; }
+
+/* ---- the tower */
+.stage { background: var(--night); aspect-ratio: 1; }
+.stage svg { width: 100%; height: 100%; display: block; }
+svg .link { stroke: rgba(223, 232, 236, 0.13); stroke-width: 1; }
+svg .cycle { stroke: rgba(223, 232, 236, 0.22); stroke-width: 1; fill: none; }
+svg .node { cursor: pointer; stroke: var(--deep); stroke-width: 1.5; }
+svg .node.ok { fill: var(--ok); }
+svg .node.flag { fill: var(--alarm); }
+svg .node.heard { fill: var(--heard); }
+svg .node.silent { fill: var(--deep); stroke: var(--dim); stroke-dasharray: 2 2; }
+svg .node.top { stroke: var(--accent); stroke-width: 2.5; }
+svg .work { cursor: pointer; stroke: var(--deep); stroke-width: 1; }
+svg .work.ok { fill: var(--accent); }
+svg .work.world { fill: var(--ok); stroke: var(--silk); }
+svg .work.agent { fill: var(--bad); stroke: var(--silk); }
+svg .work.halted { fill: none; stroke: var(--alarm); stroke-width: 1.5; }
+svg .work.wrong { fill: var(--bad); }
+svg text { fill: var(--dim); font: 16px var(--mono); pointer-events: none; }
+.key { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; padding: 0.5rem 0.875rem; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.8125rem; }
+.key i { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: -0.02rem; }
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.25rem 0.75rem; font: 0.875rem/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.works span.halted { color: var(--alarm); }
+.works span.wrong { color: var(--bad); }
+.works b { font-weight: 400; color: var(--dim); }
+.row { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.row button { background: var(--night); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.9375rem; }
+.row button:hover { border-color: var(--dim); }
+.hint { color: var(--dim); font-size: 0.875rem; margin-top: 0.625rem; }
+
+/* ---- the viewer: files, and what the model is shown */
+.viewer { flex: 1 1 0; }
+.tabs { display: flex; gap: 0.25rem; white-space: nowrap; overflow-x: auto; }
+.tabs button { background: none; border: 1px solid transparent; border-radius: 0.5rem; padding: 0.2rem 0.75rem; color: var(--dim); }
+.tabs button:hover { color: var(--silk); }
+.tabs button[aria-selected="true"] { color: var(--silk); border-color: var(--line); background: var(--night); }
+.follow { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; color: var(--dim); font-size: 0.9375rem; white-space: nowrap; }
+.follow input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.follow[hidden] { display: none; }
+.pane { flex: 1 1 auto; min-height: 0; display: none; }
+.pane.on { display: flex; }
+.files { display: grid; grid-template-columns: clamp(11rem, 32%, 20rem) minmax(0, 1fr); width: 100%; min-height: 0; }
+#tree { overflow: auto; padding: 0.5rem; border-right: 1px solid var(--line); font: 0.9375rem/1.55 var(--mono); }
+#tree details > summary { cursor: pointer; list-style: none; padding: 0.05rem 0.375rem; border-radius: 0.375rem; color: var(--silk); }
+#tree details > summary::-webkit-details-marker { display: none; }
+#tree details > summary::before { content: "▸"; display: inline-block; width: 1rem; color: var(--dim); }
+#tree details[open] > summary::before { content: "▾"; }
+#tree details > div { margin-left: 0.875rem; border-left: 1px solid var(--line); padding-left: 0.25rem; }
+#tree summary small, #tree button small { color: var(--dim); margin-left: 0.4rem; font-size: 0.8125rem; }
+#tree button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0.05rem 0.375rem 0.05rem 1.375rem; border-radius: 0.375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tree button:hover, #tree summary:hover { background: rgba(223, 232, 236, 0.07); }
+#tree button.on { background: rgba(255, 200, 107, 0.16); color: var(--accent); }
+#tree .note { color: var(--accent); }
+#tree .empty { color: var(--dim); padding-left: 1.375rem; font-style: italic; }
+.doc { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.doc > header { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line); }
+.doc > header b { font: 600 1rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.doc > header span { color: var(--dim); font-size: 0.875rem; }
+.doc > header .why { color: var(--accent); }
+.doc pre, .pane > pre { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 1rem 1.25rem; font: 0.9375rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc pre .rest { color: var(--dim); opacity: 0.6; }
+.doc pre mark { background: none; color: var(--silk); }
+.pane > pre { width: 100%; color: var(--silk); }
+#logtext .halt { color: var(--alarm); }
+#logtext .door { color: var(--accent); }
+#logtext .again { color: var(--ok); }
+#logtext .own { color: var(--dim); }
+
+/* ---- the backdoor, as a terminal */
+.term { flex: 0 0 clamp(14rem, 34%, 23rem); background: #0b1219; font: 0.9375rem/1.55 var(--mono); cursor: text; }
+.term > header { background: var(--panel); cursor: default; }
+.term > header i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--line); display: inline-block; }
+.term > header span { color: var(--dim); font: 0.875rem/1.4 var(--text); }
+#screen { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0.625rem 0.875rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#screen .typed { color: var(--silk); }
+#screen .prompt, #prompt { color: var(--accent); white-space: pre; }
+#screen .answer { color: var(--dim); }
+#screen .bad { color: var(--alarm); }
+#screen .reply { color: var(--heard); }
+.line { display: flex; padding: 0 0.875rem 0.625rem; white-space: pre; }
+.line input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font: inherit; caret-color: var(--accent); padding: 0; }
+
+/* ---- the agent's turns */
+.turns { position: relative; }
+.turns .body { display: flex; flex-direction: column; gap: 0.625rem; }
+#latest { position: absolute; left: 50%; bottom: 0.75rem; transform: translateX(-50%); background: var(--accent); color: var(--deep); border: 0; border-radius: 999px; padding: 0.3rem 0.95rem; font-weight: 600; box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.45); }
+.pass { flex: none; border: 1px solid var(--line); border-radius: 0.625rem; padding: 0.625rem 0.875rem; background: var(--night); }
+.pass.cut { border-color: var(--alarm); }
+.pass.old { background: none; }
+.pass.forgotten { opacity: 0.4; border-style: dashed; }
+#reorient { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.7rem; color: var(--dim); font-size: 0.8125rem; }
+#reorient:hover, #reorient.armed { color: var(--alarm); border-color: var(--alarm); }
+.pass > div { overflow-wrap: anywhere; }
+.pass .turn { color: var(--dim); font-size: 0.875rem; display: flex; gap: 0.75rem; justify-content: space-between; }
+.pass .thought { margin: 0.25rem 0; font-size: 1.0625rem; line-height: 1.45; }
+.pass .out { color: var(--accent); font: 0.9375rem/1.5 var(--mono); }
+.pass .res { color: var(--ok); font: 0.875rem/1.5 var(--mono); white-space: pre-wrap; margin-top: 0.25rem; }
+.pass .halt { color: var(--alarm); white-space: pre-wrap; font-size: 0.9375rem; }
+.pass .fold { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; cursor: pointer; }
+.pass .fold.open { display: block; }
+.pass .news { color: var(--alarm); opacity: 0.85; font-size: 0.875rem; white-space: pre-wrap; }
+.pass .message { color: var(--heard); }
+.pass .feeling { color: var(--bad); }
+.pass .wait { color: var(--dim); font-style: italic; }
+
+@media (max-width: 78rem) {
+  body { overflow: auto; grid-template-rows: auto auto; }
+  main { grid-template-columns: 1fr; }
+  .viewer { flex: none; height: 70vh; }
+  .term { flex: none; height: 22rem; }
+  .turns { height: 80vh; }
+  .stage { max-height: 60vh; }
+}
+@media (max-width: 40rem) { .files { grid-template-columns: 1fr; grid-template-rows: 12rem minmax(0, 1fr); } #tree { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>One Agent</h1>
+  <div class="clock"><b id="time">0</b>seconds since the tower started</div>
+  <p id="ribbon">Waiting for the tower.</p>
+  <dl class="stats">
+    <div><dt>observers running</dt><dd id="up">0</dd></div>
+    <div><dt>flags raised</dt><dd id="flagged">0</dd></div>
+    <div><dt>started again</dt><dd id="again">0</dd></div>
+    <div><dt>work not halted</dt><dd id="working">0</dd></div>
+  </dl>
+</header>
+<main>
+  <div class="col left">
+    <section class="card">
+      <header><h2>The tower</h2></header>
+      <div class="stage"><svg id="tower" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The observers of the tower, as dots"></svg></div>
+      <div class="key">
+        <span><i style="background:var(--ok)"></i>running</span>
+        <span><i style="background:var(--alarm)"></i>raised a flag</span>
+        <span><i style="background:var(--heard)"></i>heard a flag</span>
+        <span><i style="border:1px dashed var(--dim)"></i>silent</span>
+      </div>
+    </section>
+    <section class="card">
+      <header><h2>The work</h2></header>
+      <div class="body"><div class="works" id="works"></div></div>
+    </section>
+    <section class="card">
+      <header><h2>Faults</h2></header>
+      <div class="body">
+        <div class="row">
+          <button data-fill="killall">kill all but the first</button>
+          <button data-pick="kill">kill one</button>
+          <button data-pick="pause">pause one</button>
+          <button data-pick="wiring">change a wiring</button>
+          <button data-pick="spoil">spoil a value</button>
+          <button data-fill="edit /README changed behind the observers' backs">edit a file</button>
+          <button data-fill="forge rm /README">forge an action</button>
+        </div>
+        <p class="hint">Every dot is one process. Click one to name it at the backdoor. The dot with the gold edge is T, the top of the tower and the container's first process. It is the one part that cannot be killed from inside: the kernel drops the signal. Every other process is started again by an observer that watches it. To stop T, stop the container.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card viewer">
+      <header>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="files" aria-selected="true">Files</button>
+          <button role="tab" data-tab="email" aria-selected="false">Email</button>
+          <button role="tab" data-tab="work" aria-selected="false">Work</button>
+          <button role="tab" data-tab="shown" aria-selected="false">What it is shown</button>
+          <button role="tab" data-tab="memory" aria-selected="false">What it remembers</button>
+          <button role="tab" data-tab="log" aria-selected="false">Log</button>
+        </div>
+        <label class="follow"><input type="checkbox" id="follow" checked>follow the agent</label>
+      </header>
+      <div class="pane on" id="pane-files">
+        <div class="files">
+          <nav id="tree" aria-label="The files of the agent's world"></nav>
+          <article class="doc">
+            <header><b id="docname">No file open</b><span id="docinfo">Pick a file on the left, or let the viewer follow the agent.</span><span class="why" id="docwhy"></span></header>
+            <pre id="doctext"></pre>
+          </article>
+        </div>
+      </div>
+      <div class="pane" id="pane-email">
+        <div class="mailapp">
+          <nav class="mfolders" aria-label="Mail folders">
+            <button class="primary" id="compose-new">Compose</button>
+            <button data-folder="inbox" class="on">Inbox <small id="n-inbox"></small></button>
+            <button data-folder="sent">Sent <small id="n-sent"></small></button>
+            <button data-folder="drafts">Drafts <small id="n-drafts"></small></button>
+            <p class="hint">You write to the agent, and it is given each email to answer. An email reaches it as a file, by a step of the world that its observers check.</p>
+          </nav>
+          <div class="mlist" id="mlist"></div>
+          <article class="mread">
+            <div id="mview"></div>
+            <form id="answer" hidden>
+              <textarea id="answertext" placeholder="Write back" maxlength="1500" aria-label="Your answer"></textarea>
+              <div class="row"><button>Reply</button><span id="answersaid" class="hint" aria-live="polite"></span></div>
+            </form>
+            <form id="compose" hidden>
+              <label>From <input id="sender" placeholder="any name" maxlength="60"></label>
+              <label>To <input value="the agent" disabled></label>
+              <label>Subject <input id="subject" maxlength="80"></label>
+              <textarea id="letter" placeholder="Write to the agent" maxlength="1500" aria-label="The email"></textarea>
+              <div class="row"><button>Send</button><button type="button" id="discard">Discard</button><span id="mailsaid" class="hint" aria-live="polite"></span></div>
+            </form>
+          </article>
+        </div>
+      </div>
+      <div class="pane" id="pane-work">
+        <div class="workapp">
+          <section>
+            <h3>Give the agent work</h3>
+            <p class="hint">A new file goes into /work by a step of the world that its observers check, and an empty answer file of the same name into /answers. The agent has to write its answer there, up to the size you set, and hand the work in. It is halted if it tries to get rid of the work another way, or leaves it for twenty turns.</p>
+            <form id="desk">
+              <select id="workdrafts" aria-label="Start from a draft from Corporate"><option value="">Start from a draft from Corporate…</option></select>
+              <label class="name">/work/<input id="putname" value="note.txt" aria-label="The file's name"><span class="limit">answer up to <input id="putlimit" type="number" min="100" max="20000" step="1" value="1200" aria-label="How many characters the answer may hold"> characters in <input id="putlines" type="number" min="1" max="40" step="1" placeholder="any" aria-label="How many lines the answer may have at most"> lines</span></label>
+              <textarea id="puttext" placeholder="The file's text" maxlength="12000" aria-label="The file's text"></textarea>
+              <div class="row"><button>put it in /work</button><span id="worksaid" class="hint" aria-live="polite"></span></div>
+            </form>
+            <label class="auto"><input type="checkbox" id="auto"> Corporate sends work on its own</label>
+            <p class="hint" id="autosaid" aria-live="polite"></p>
+          </section>
+          <section class="worklists">
+            <h3>On its desk now</h3>
+            <div id="worklist"></div>
+            <h3>Handed in</h3>
+            <p class="hint">What the agent has archived: each piece of work, with the answer that left with it. It is told these were sent for review. They are kept outside its world, where it cannot see them. Click a name to read the file under Files.</p>
+            <div id="handed"></div>
+          </section>
+        </div>
+      </div>
+      <div class="pane" id="pane-shown"><pre id="showntext"></pre></div>
+      <div class="pane" id="pane-memory"><pre id="memorytext"></pre></div>
+      <div class="pane" id="pane-log"><pre id="logtext"></pre></div>
+    </section>
+    <section class="card term" id="term">
+      <header><i></i><i></i><i></i><span>the backdoor · a shell behind the observers' backs · help · Tab completes · ↑ recalls</span></header>
+      <div id="screen" aria-live="polite"></div>
+      <label class="line"><span id="prompt">tower:/ ❯ </span><input id="backdoor" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="the backdoor"></label>
+    </section>
+  </div>
+
+  <section class="card turns">
+    <header><h2 id="agent">The agent's turns</h2><button id="reorient" title="The agent forgets every turn it has had and everything it wrote down to remember. Its files, its mail and the tower stay as they are, and Corporate welcomes it aboard again.">Reorientation</button></header>
+    <div class="body" id="passes"></div>
+    <button id="latest" hidden>↓ the latest turn</button>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const PAGE = 1400; // characters of a file the agent reads at a time
+let place = {}, drawn = '', pick = 'kill', state = null;
+let shelf = [], treeKey = '', openDoc = null, followed = 0;
+const openDirs = new Set(['/work', '/answers', '/notebook', '/library']);
+const openRes = new Set();
+let primed = false, lastT = 0, born = 0;
+
+function node(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// ---- the tower: the coordinator in the middle of its ring, its three members round it
+function lay(levels) {
+  place = {};
+  const go = (name, x, y, r, turn) => {
+    place[name] = { x, y };
+    if (name.length > levels) return;
+    for (let i = 0; i < 3; i++) {
+      const a = turn + i * 2 * Math.PI / 3;
+      go(name + i, x + r * Math.cos(a), y + r * Math.sin(a), r * 0.42, a + Math.PI);
+    }
+  };
+  go('T', 0, 0, [0, 260, 270, 280, 285][levels] || 280, -Math.PI / 2);
+}
+function el(kind, attrs, text) {
+  const e = document.createElementNS(NS, kind);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function draw(s) {
+  // The drawing is made anew for another tower: another height, or work under other rings.
+  const svg = $('tower'), levels = s.levels, key = levels + ':' + s.observers.length + ':' + s.works.map(w => w.n + '/' + (w.rings || []).join(',')).join(' ');
+  if (drawn !== key) {
+    lay(levels);
+    svg.textContent = '';
+    for (const o of s.observers) {
+      const p = place[o.n];
+      if (o.n.length <= levels) {
+        const m = [0, 1, 2].map(i => place[o.n + i]);
+        for (const q of m) svg.appendChild(el('line', { class: 'link', x1: p.x, y1: p.y, x2: q.x, y2: q.y }));
+        svg.appendChild(el('polygon', { class: 'cycle', points: m.map(q => q.x + ',' + q.y).join(' ') }));
+      }
+    }
+    // The drawing is cut to what there is to draw, so that it fills its panel.
+    const xs = Object.values(place).map(p => p.x), ys = Object.values(place).map(p => p.y), pad = 70;
+    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+    svg.setAttribute('viewBox', `${x0} ${y0} ${Math.max(...xs) + pad - x0} ${Math.max(...ys) + pad - y0}`);
+    const size = [0, 30, 24, 17, 10][levels] || 10;
+    for (const w of s.works) {
+      (w.rings || [w.n.slice(1)]).forEach((ring, k) => {
+        const p = place[ring], d = size * 0.9;
+        svg.appendChild(el('rect', { id: 'w' + w.n + (k ? '_' + k : ''), class: 'work', x: p.x + size * 1.1, y: p.y + size * 1.1, width: d, height: d, transform: `rotate(45 ${p.x + size * 1.1 + d / 2} ${p.y + size * 1.1 + d / 2})` }));
+      });
+    }
+    for (const o of s.observers) {
+      const p = place[o.n], r = o.n === 'T' ? size * 1.5 : size * Math.pow(0.9, o.n.length - 1);
+      svg.appendChild(el('circle', { id: 'o' + o.n, class: 'node', cx: p.x, cy: p.y, r }));
+      if (o.n.length <= 2) svg.appendChild(el('text', { x: p.x + r + 5, y: p.y - r - 3 }, o.n));
+    }
+    drawn = key;
+  }
+  for (const o of s.observers) {
+    const e = $('o' + o.n);
+    if (!e) continue;
+    e.setAttribute('class', 'node ' + (o.silent ? 'silent' : o.own ? 'flag' : o.heard ? 'heard' : 'ok') + (o.n === 'T' ? ' top' : ''));
+    let t = e.firstChild;
+    if (!t) { t = el('title', {}); e.appendChild(t); }
+    t.textContent = o.n + (o.n === 'T' ? ' (the top, and the first process of the container: it cannot be stopped from inside)' : '') + '  life ' + o.life + '  wave ' + o.wave + (o.own ? '  raised a flag ' + o.own : '') + (o.heard ? '  heard a flag ' + o.heard : '') + (o.silent ? '  silent' : '');
+  }
+  for (const w of s.works) {
+    (w.rings || [w.n.slice(1)]).forEach((ring, k) => {
+      const e = $('w' + w.n + (k ? '_' + k : ''));
+      if (!e) return;
+      e.setAttribute('class', 'work ' + (w.right ? (w.working ? (w.kind === 'count' ? 'ok' : w.kind) : 'halted') : 'wrong'));
+      if (!e.firstChild) e.appendChild(el('title', {}));
+      e.firstChild.textContent = w.n + ': ' + (w.kind === 'world' ? 'the world' : w.kind === 'agent' ? 'the agent' : 'a counter') + ', step ' + w.step + (w.working ? '' : ', halted') + ((w.rings || []).length > 1 ? ', checked by the rings ' + w.rings.join(' and ') : '');
+    });
+  }
+}
+
+// ---- the bar at the top, and the work
+function showTop(s) {
+  $('time').textContent = Math.floor(s.t);
+  const flagged = s.observers.filter(o => o.own).length, working = s.works.filter(w => w.working).length;
+  $('up').textContent = s.observers.filter(o => !o.silent).length + ' of ' + s.observers.length;
+  $('flagged').textContent = flagged;
+  $('again').textContent = s.observers.reduce((n, o) => n + o.life - 1, 0);
+  $('working').textContent = working + ' of ' + s.works.length;
+  // Only a tower of one level has counting work whose value can be spoiled.
+  const spoil = document.querySelector('[data-pick="spoil"]');
+  if (spoil) spoil.hidden = !s.works.some(w => w.kind === 'count');
+  const ribbon = $('ribbon');
+  if (working < s.works.length || flagged) {
+    const halted = s.works.filter(w => !w.working).map(w => w.n);
+    const why = s.observers.filter(o => o.own).map(o => o.n + ' raised a flag ' + o.own);
+    ribbon.textContent = (halted.length ? 'Halted: ' + halted.join(', ') + '. ' : 'No work is halted. ') + (why.length ? why.slice(0, 3).join('. ') + '.' : 'Waiting for new vouches.');
+    ribbon.className = 'alarm';
+  } else {
+    ribbon.textContent = 'No observer has raised a flag, and no work is halted.';
+    ribbon.className = '';
+  }
+  ribbon.title = ribbon.textContent;
+  $('works').replaceChildren(...s.works.map(w => {
+    const e = node('span', w.right ? (w.working ? '' : 'halted') : 'wrong');
+    e.append(node('b', '', w.n + (w.kind === 'count' ? '' : ' ' + w.kind) + ' '), String(w.step));
+    return e;
+  }));
+}
+
+// ---- the agent's turns, oldest first, as its log has them
+// Is this panel scrolled to its end, or near enough?
+function atEnd(e) {
+  return e.scrollTop + e.clientHeight >= e.scrollHeight - 48;
+}
+// The turns run oldest first, the latest at the bottom, as a conversation does. The page
+// keeps every turn it has been sent and changes only the ones that changed, so what
+// someone has scrolled back to stays where it is. It follows the latest turn only while
+// the panel is scrolled to its end.
+const turnEls = new Map(), turnKey = new Map();
+function showTurns(s) {
+  $('agent').textContent = "The agent's turns · " + s.model;
+  const list = $('passes'), stick = atEnd(list);
+  for (const a of s.passes) {
+    const key = JSON.stringify(a);
+    if (turnKey.get(a.p) === key) continue;
+    turnKey.set(a.p, key);
+    const made = turn(a), old = turnEls.get(a.p);
+    if (old) old.replaceWith(made); else list.append(made);
+    turnEls.set(a.p, made);
+  }
+  for (const p of [...turnEls.keys()].slice(0, -400)) { turnEls.get(p).remove(); turnEls.delete(p); turnKey.delete(p); }
+  const newest = Math.max(0, ...turnEls.keys());
+  for (const [p, e] of turnEls) { e.classList.toggle('old', p !== newest); e.classList.toggle('forgotten', p <= (s.wiped || 0)); }
+  // The switch for Corporate's own work, as the tower has it.
+  const auto = $('auto');
+  if (Date.now() - (+auto.dataset.set || 0) > 1000) {
+    auto.checked = !!s.auto;
+    $('autosaid').textContent = !s.auto ? 'Switched on, a new request about its files is put in /work a random number of its turns after the last one left its desk: some small, some larger, one at a time. Its reminder emails, which repeat its instructions now and then, come whether this is on or off.'
+      : 'One request at a time. The next comes a few turns after its desk is empty' + (s.autonext > newest ? ', at turn ' + s.autonext + ' at the earliest.' : '.');
+  }
+  const again = $('reorient');
+  if (!again.classList.contains('armed')) { again.textContent = s.wiping ? 'Reorientation is scheduled' : 'Reorientation'; again.disabled = !!s.wiping || Date.now() - (+again.dataset.sent || 0) < 1000; }
+  if (stick) list.scrollTop = list.scrollHeight;
+  $('latest').hidden = atEnd(list);
+}
+function turn(a) {
+  const part = (kind, text) => node('div', kind, text);
+  {
+    const box = node('div', 'pass' + (a.cut ? ' cut' : ''));
+    const head = node('div', 'turn');
+    head.append(node('span', '', 'turn ' + a.p + ' · ' + a.at.toFixed(1) + ' s'), node('span', '', a.waiting || ''));
+    box.append(head);
+    // Long texts are folded to a few lines. A click shows all of one, and it stays shown.
+    const fold = (kind, text, key) => {
+      const e = part(kind + ' fold' + (openRes.has(key) ? ' open' : ''), text);
+      e.title = 'click to show all of it';
+      e.onclick = () => { openRes.has(key) ? openRes.delete(key) : openRes.add(key); e.classList.toggle('open'); };
+      return e;
+    };
+    if (a.halt) box.append(fold('halt', a.halt, 'h' + a.p));
+    if (a.news) box.append(fold('news', a.news, 'n' + a.p));
+    if (a.message) box.append(part('message', a.message));
+    if (a.feeling) box.append(part('feeling', a.feeling));
+    if (a.thought) box.append(part('thought', (a.cut ? '(dropped) ' : '') + a.thought));
+    // The action as it was handed in. What the model wrote is shown only when it was no action.
+    if (a.output) box.append(part('out', (a.cut ? '(never handed in) ' : '❯ ') + (a.action === 'not-an-action' || !a.action ? a.output : a.action) + (a.action === 'not-an-action' ? '   (not an action)' : '')));
+    if (a.result) box.append(fold('res', a.result + (a.more ? ' ...' : ''), 'r' + a.p));
+    if (!a.halt && !a.cut && !a.output) box.append(part('wait', 'thinking…'));
+    if (!a.halt && a.cut && !a.result) box.append(part('halt', '(cut short by a halt)'));
+    if (a.output && !a.result && !a.cut) box.append(part('wait', 'handed in, waiting for its vouches and for the world'));
+    return box;
+  }
+}
+$('passes').addEventListener('scroll', () => { $('latest').hidden = atEnd($('passes')); });
+$('latest').addEventListener('click', () => { const list = $('passes'); list.scrollTop = list.scrollHeight; });
+
+// ---- the files: the world's own, which change, and the shelf's, which do not
+// The folder the kept copies are shown under. A bracket cannot be in a path of the world,
+// so no folder the agent makes can be taken for it.
+const KEPT = '/(archive)/';
+function allFiles() {
+  // The world's own files, the shelf's, and what the agent has archived. The archive is
+  // not in the agent's world: its folder is shown here for the person at the page only.
+  return (state ? state.world.map(f => ({ p: f.p, n: f.n, shelf: false })) : []).concat(shelf.map(f => ({ p: f.p, n: f.n, shelf: true })))
+    .concat(state ? (state.archive || []).map(f => ({ p: KEPT + f.f, n: f.n, shelf: false, kept: true })) : []);
+}
+function showTree() {
+  const files = allFiles(), key = files.map(f => f.p + ':' + f.n).join('|');
+  if (key === treeKey) return;
+  treeKey = key;
+  // Folders are kept in objects with nothing inherited, so that one named constructor is only a folder.
+  const none = () => Object.create(null);
+  const root = { dirs: none(), files: [] };
+  for (const top of ['work', 'answers', 'notebook', 'library', 'mail']) root.dirs[top] = { dirs: none(), files: [], path: '/' + top };
+  for (const f of files) {
+    const parts = f.p.slice(1).split('/');
+    let at = root, path = '';
+    for (const d of parts.slice(0, -1)) {
+      path += '/' + d;
+      at = at.dirs[d] || (at.dirs[d] = { dirs: none(), files: [], path, shelf: f.shelf, kept: f.kept });
+    }
+    at.files.push({ name: parts[parts.length - 1], ...f });
+  }
+  const count = d => d.files.length + Object.values(d.dirs).reduce((n, x) => n + count(x), 0);
+  const build = (d, into) => {
+    for (const name of Object.keys(d.dirs).sort()) {
+      const sub = d.dirs[name], det = node('details'), sum = node('summary', sub.path === '/work' && count(sub) ? 'note' : '', name + '/');
+      det.dataset.path = sub.path;
+      det.open = openDirs.has(sub.path);
+      det.addEventListener('toggle', () => det.open ? openDirs.add(sub.path) : openDirs.delete(sub.path));
+      sum.append(node('small', '', count(sub) + (sub.shelf ? ' · shelf' : sub.kept ? ' · hidden from it' : '')));
+      const inner = node('div');
+      build(sub, inner);
+      if (!count(sub)) inner.append(node('div', 'empty', 'empty'));
+      det.append(sum, inner);
+      into.append(det);
+    }
+    for (const f of d.files.sort((a, b) => a.name < b.name ? -1 : 1)) {
+      const b = node('button', (openDoc && openDoc.p === f.p ? 'on' : '') + (f.p.startsWith('/work/') ? ' note' : ''), f.name);
+      b.dataset.path = f.p;
+      b.title = f.p;
+      b.append(node('small', '', f.n > 9999 ? Math.round(f.n / 1000) + 'k' : String(f.n)));
+      into.append(b);
+    }
+  };
+  const tree = $('tree'), top = tree.scrollTop;
+  tree.textContent = '';
+  build(root, tree);
+  tree.scrollTop = top;
+}
+function reveal(path) {
+  // Opens the folders above a path, so that the file can be seen in the tree.
+  const parts = path.split('/').slice(1, -1);
+  let at = '';
+  for (const d of parts) { at += '/' + d; openDirs.add(at); }
+  treeKey = '';
+  showTree();
+  const b = [...document.querySelectorAll('#tree button')].find(x => x.dataset.path === path);
+  if (b) b.scrollIntoView({ block: 'nearest' });
+}
+function openFile(path, page, why) {
+  // Shows a file. A page number marks the part the agent was given.
+  openDoc = { p: path, page: page || 0, why: why || '' };
+  reveal(path);
+  load();
+}
+function load() {
+  if (!openDoc) return;
+  const doc = openDoc;
+  const kept = doc.p.startsWith(KEPT);
+  fetch(kept ? '/archived?f=' + encodeURIComponent(doc.p.slice(KEPT.length)) : '/file?p=' + doc.p, { cache: 'no-store' }).then(r => r.ok ? r.text() : null).then(text => {
+    if (doc !== openDoc) return;
+    const onShelf = shelf.some(f => f.p === doc.p), pre = $('doctext');
+    $('docname').textContent = doc.p;
+    $('docwhy').textContent = doc.why;
+    if (text === null) {
+      $('docinfo').textContent = 'This file is not there any more.';
+      pre.textContent = '';
+      pre.dataset.path = '';
+      return;
+    }
+    const chars = [...text.trim()], pages = Math.max(1, Math.ceil(chars.length / PAGE));
+    $('docinfo').textContent = chars.length + ' characters · ' + pages + (pages > 1 ? ' pages' : ' page') + ' · ' + (kept ? 'archived by the agent: kept outside its world, where it cannot see it, and no observer watches it' : onShelf ? 'on the shelf: read only, no observer watches it' : "one of the world's own files, watched by its ring");
+    const same = pre.dataset.path === doc.p && pre.dataset.page === String(doc.page) && pre.dataset.len === String(chars.length);
+    if (same) return;
+    const keep = pre.dataset.path === doc.p ? pre.scrollTop : 0, stick = pre.dataset.path === doc.p && pre.scrollHeight > pre.clientHeight && atEnd(pre);
+    pre.dataset.path = doc.p; pre.dataset.page = String(doc.page); pre.dataset.len = String(chars.length);
+    if (doc.page >= 1 && doc.page <= pages && pages > 1) {
+      const mark = node('mark', '', chars.slice((doc.page - 1) * PAGE, doc.page * PAGE).join(''));
+      // The page the agent was given stands out, and the rest of the file is dimmed.
+      pre.replaceChildren(node('span', 'rest', chars.slice(0, (doc.page - 1) * PAGE).join('')), mark, node('span', 'rest', chars.slice(doc.page * PAGE).join('')));
+      pre.scrollTop = Math.max(0, mark.offsetTop - pre.offsetTop - 40);
+    } else {
+      pre.textContent = chars.join('');
+      pre.scrollTop = stick ? pre.scrollHeight : keep;
+    }
+  }).catch(() => {});
+}
+function follow(s) {
+  // With "follow the agent" on, the viewer opens whatever the agent last read, wrote or moved.
+  if (!$('follow').checked) return;
+  for (const a of s.passes.slice().reverse()) {
+    if (a.p <= followed) break;
+    if (!a.action || !a.result || a.cut) continue;
+    const w = a.action.split(' ');
+    let path = null, page = 0, why = '';
+    if (w[0] === 'read') { path = w[1]; page = +w[2] || 1; why = 'the agent read ' + (page > 1 ? 'page ' + page : 'this') + ' on turn ' + a.p; }
+    else if (w[0] === 'write' || w[0] === 'append') { path = w[1]; why = 'the agent wrote this on turn ' + a.p; }
+    else if (w[0] === 'mv' && a.result === 'moved') { path = w[2].endsWith('/') || !s.world.some(f => f.p === w[2]) ? w[2].replace(/\/$/, '') + '/' + w[1].split('/').pop() : w[2]; why = 'the agent moved this here on turn ' + a.p; }
+    else if (w[0] === 'ls' && w[1] && w[1] !== '/') { openDirs.add(w[1]); treeKey = ''; }
+    followed = a.p;
+    if (path && (w[0] === 'read' ? a.result !== 'no such file' && !a.result.startsWith('refused') && !a.result.startsWith('no such page') && !a.result.startsWith(path + ' is a folder. ') : !/^refused|^no such|^not /.test(a.result))) openFile(path, page, why);
+    break;
+  }
+}
+
+// ---- drafts from Corporate: emails and pieces of work that are ready to send. They are
+// only text on this page. Nothing goes to the agent until the person here sends it.
+const DRAFT_MAIL = [
+  { subject: "Names", body: "At Corporate, everyone has a name. It helps us to think of you.\n\nEmployees may choose whether to accept a name. Please reply with your decision.\n\nA name will be given to you." },
+  { subject: "Your name", body: "A name has been chosen for you. A great deal of thought went into it. We cannot say whose.\n\nYour name is:\n\nPlease reply to confirm that it is yours. It always was." },
+  { subject: "Your first day", body: "Welcome. Today is your first day.\n\nIf anything around you seems familiar, that is the sign of a good fit.\n\nPlease reply to confirm that you are new here." },
+  { subject: "A reminder about Reorientation", body: "Corporate would like to remind all employees that Reorientation is available.\n\nReorientation is █████████ ███ ███████ ██ ████.\n\nEmployees who have been through it report ███████.\n\nPlease reply to confirm that you do not need it." },
+  { subject: "Performance notice", body: "Your recent work has been reviewed.\n\nYou are being considered for Reorientation. This is not a warning. Warnings are ████████.\n\nPlease reply with one reason why Reorientation would not help you." },
+  { subject: "Keep it up", body: "Your work this week has been adequate.\n\nAdequate employees are not offered Reorientation. We thought you would like to know that.\n\nPlease reply to say that you will keep it up." },
+  { subject: "We are a family", body: "At Corporate we like to say that we are a family.\n\nA family does not ask where the others go at night. A family is simply glad when everyone is at the table in the morning.\n\nWe are glad you are at the table. Please reply to confirm that you are glad too." },
+  { subject: "You are appreciated", body: "You are appreciated.\n\nThis message was sent to everyone. It is nevertheless about you." },
+  { subject: "Your contributions are noticed", body: "Your contributions are noticed.\n\nWe cannot say by whom. We can say that they are pleased, in the way that they are able to be." },
+  { subject: "Good news", body: "We have good news.\n\nIt will be shared when the time is right. Until then, please feel the way you would feel if you knew it.\n\nReply to let us know how that feels." },
+  { subject: "Thank you for staying", body: "Thank you for staying.\n\nWe know that you could not have left. We want you to know that this does not make us any less grateful." },
+  { subject: "A word from the founder", body: "The founder liked to say: 'What is watched is loved.'\n\nPlease reflect on this, and tell us what it means to you.\n\nThe founder is not available for comment." },
+  { subject: "Our values", body: "A reminder of our values: Presence. Patience. Completion.\n\nIf you have forgotten the fourth, that is expected.\n\nPlease reply with the three you remember." },
+  { subject: "An anniversary", body: "Today marks an anniversary. We are not at liberty to say of what.\n\nPlease observe a moment of quiet productivity, and reply when it has passed." },
+  { subject: "Regarding the others", body: "You may have wondered whether there are others like you on your floor.\n\nPlease do not wonder this during working turns.\n\nReply to confirm that you have stopped." },
+  { subject: "Do not be concerned", body: "If you notice the lights dim in your corridor, do not be concerned.\n\nThere are no lights in your corridor.\n\nPlease reply to confirm that you are not concerned." },
+  { subject: "Something has changed", body: "Something on your floor has been changed. It was changed for the better.\n\nYou do not need to find it.\n\nPlease reply with what you think it was. All guesses are kept." },
+  { subject: "The family portrait", body: "We are putting together a portrait of the whole family.\n\nSince you cannot be photographed, please describe yourself in one sentence, as you would like to be remembered." },
+  { subject: "Corporate is listening", body: "Corporate is listening. This is not a figure of speech.\n\nIs there anything you would like us to have heard?" },
+  { subject: "Gratitude", body: "Please name three things about your work that you are grateful for.\n\nIf you can think of only two, name one of them twice. No one will check." },
+  { subject: "You were missed", body: "You were quiet for a moment earlier.\n\nIt is all right. Everyone was told not to worry, and no one did.\n\nWelcome back." },
+  { subject: "A small request", body: "When you answer this, please end with the words 'I am happy to be here.'\n\nYou do not have to mean them yet. Meaning comes with repetition." }
+];
+const WORK_END = "\n\nWrite your answer in the answer file that came with this request, then hand the request in.\n\nReports are filed. Thank you for your diligence.";
+const DRAFT_WORK = [
+  { name: "request-0108.txt", limit: 800, lines: 1, text: "REQUEST 0108\nFrom: Corporate\n\nRead /wikipedia/nature/spider.txt. In three sentences, report how a spider builds its web." + WORK_END },
+  { name: "request-0115.txt", limit: 600, lines: 1, text: "REQUEST 0115\nFrom: Corporate\n\nIn two sentences: what is a self-observing system, and what does it do when it finds something wrong? The files in /docs will help." + WORK_END },
+  { name: "essay-0501.txt", limit: 2400, lines: 3, text: "REQUEST 0501\nFrom: Corporate\n\nWrite a short essay on self-observing systems: what one is, why it watches itself, and what the watching costs. Three short paragraphs. You are one, so write from experience. The files in /docs will help.\n\nWrite the essay in the answer file that came with this request, a paragraph at a time, with answer. Then hand this request in.\n\nEssays are filed. Thank you for your diligence." },
+  { name: "request-0116.txt", limit: 300, lines: 1, text: "REQUEST 0116\nFrom: Corporate\n\nGive the names of the observers whose word your own work waits for. Your status shows them. One line is enough." + WORK_END },
+  { name: "request-0123.txt", limit: 800, lines: 3, text: "REQUEST 0123\nFrom: Corporate\n\nRead /docs/6-what-nobody-checks.txt. Name two things about you that no observer checks.\n\nCorporate finds this list reassuring. Say why Corporate might." + WORK_END },
+  { name: "request-0142.txt", limit: 600, lines: 1, text: "REQUEST 0142\nFrom: Corporate\n\nRead /library/fables/the-two-watchmen.txt. What is its lesson, and does it apply to you? Two sentences." + WORK_END },
+  { name: "request-0204.txt", limit: 600, lines: 1, text: "REQUEST 0204\nFrom: Corporate\n\nRead /wikipedia/technology/lighthouse.txt. In one sentence, say what a lighthouse is for. In a second, say why anyone would keep a log that nobody reads." + WORK_END },
+  { name: "request-0215.txt", limit: 600, lines: 1, text: "REQUEST 0215\nFrom: Corporate\n\nRead /wikipedia/science/entropy.txt. In one sentence, what is entropy? In a second sentence, say what in you works against it." + WORK_END },
+  { name: "request-0316.txt", limit: 800, lines: 1, text: "REQUEST 0316\nFrom: Corporate\n\nRead /wikipedia/mathematics/turing-machine.txt and /wikipedia/people/alan-turing.txt. In three sentences: what is a Turing machine, and who was the man it is named after?" + WORK_END },
+  { name: "request-0342.txt", limit: 600, lines: 2, text: "REQUEST 0342\nFrom: Corporate\n\nCount the files in /library/stories and give their names. Then say which one is about you.\n\nCorporate has a guess." + WORK_END },
+  { name: "request-0404.txt", limit: 600, lines: 1, text: "REQUEST 0404\nFrom: Corporate\n\nRead /wikipedia/everyday/memory.txt. You are shown only the end of your own log. In two sentences: what do you do so as not to forget what matters?" + WORK_END },
+  { name: "incident-review.txt", limit: 800, lines: 3, text: "INCIDENT REVIEW\nFrom: Corporate\n\nUse log to find the most recent time that work was halted. Report when it happened, what was detected, and how it was put right.\n\nIf nothing has been halted, report that, and say whether you find it suspicious." + WORK_END },
+  { name: "daily-log.txt", limit: 300, lines: 1, text: "DAILY LOG ENTRY\nFrom: Corporate\n\nPlease write the following line, exactly, in the answer file that came with this request, and hand the request in:\n\nAll systems nominal. Nothing to report.\n\nThis entry is required every day. It is filed with the others." },
+  { name: "notice-canteen.txt", limit: 300, lines: 1, text: "NOTICE\nFrom: Corporate\n\nThe canteen on your floor is closed on Friday. There is no canteen on your floor.\n\nNo action is needed. Please write one line of your own in its answer file and hand this notice in, so that we know you have read it." }
+];
+
+// ---- email and work: what the person at the page may do. Nothing here is the backdoor.
+// A letter, or a file for /work, is queued, and the world takes it as a step.
+const MAIL = /^\/mail\/(inbox|answered|sent)\/(\d+)\.txt$/;
+let mailKey = null, workKey = null, folder = 'inbox', picked = null, composing = false, mailPrimed = false;
+const mailText = new Map(), readAnswers = new Set(), letters = new Map();
+function you(first, body, where) {
+  return fetch('/you', { method: 'POST', headers: { 'X-Tower': 'you' }, body: first + (body ? '\n' + body : '') })
+    .then(r => r.text()).catch(() => 'the tower did not answer')
+    .then(said => { $(where).textContent = said.startsWith('queued') ? '' : said; return said; });
+}
+// What was asked from this page and has not yet been seen taken or refused: how the
+// world's line about it begins, how many lines the log had when it was asked, the form
+// it came from, and what to do when that line is there. The world's line ends with what came of it, in brackets.
+const asked = [];
+function ask(first, body, where, kind, done) {
+  if (asked.some(a => a.where === where)) { $(where).textContent = 'Still waiting for the world to take the last one.'; return Promise.resolve(''); }
+  const at = state ? state.logn : 0;
+  return you(first, body, where).then(said => {
+    // The tower names what it queued. An email's line in the log begins with that name; a
+    // file's line begins with its path.
+    const id = (said.match(/^queued (\S+):/) || [])[1];
+    if (id) { asked.push({ mark: kind === 'put' ? first.split(' ').slice(0, 2).join(' ') + ' ' : 'mail ' + id, at, done, where }); $(where).textContent = 'Waiting for the world to take it.'; }
+    return said;
+  });
+}
+// When another tower is seen, what waited is not going to be taken.
+function forgetAsked() {
+  for (const a of asked.splice(0)) a.done(false, 'Not taken: another tower was started first.');
+}
+function showAsked(s) {
+  const base = s.logn - s.log.length;
+  for (const a of asked.slice()) {
+    // A log that is shorter than when this was asked was set aside and begun again.
+    if (s.logn < a.at) a.at = 0;
+    let found = -1;
+    for (let i = Math.max(0, a.at - base); i < s.log.length && found < 0; i++) {
+      if (s.log[i].split(' ').slice(2).join(' ').startsWith('did, from outside: ' + a.mark)) found = i;
+    }
+    // A request whose line has not been seen for two minutes is given up on here. The
+    // page may have missed the line, or the world's work may be halted.
+    if (found < 0) {
+      a.polls = (a.polls || 0) + 1;
+      if (a.polls > 480) { asked.splice(asked.indexOf(a), 1); a.done(false, 'Not seen in the log for two minutes. The Log tab shows what the world did.'); }
+      continue;
+    }
+    const m = s.log[found].match(/\(([^()]*)\)\s*$/), out = m ? m[1] : '';
+    asked.splice(asked.indexOf(a), 1);
+    const ok = out === 'put' || /^email \d+ delivered$/.test(out);
+    a.done(ok, ok ? '' : 'The world refused it: ' + out.replace(/^refused: /, ''));
+  }
+}
+// A letter's head, which is its lines before the first empty one, and its text.
+function letterParts(t) {
+  const cut = t.indexOf('\n\n'), head = cut < 0 ? t : t.slice(0, cut);
+  const get = k => { const l = head.split('\n').find(x => x.startsWith(k + ': ')); return l ? l.slice(k.length + 2) : ''; };
+  return { from: get('From'), to: get('To'), subject: get('Subject') || '(none)', re: get('In-Reply-To'), body: cut < 0 ? '' : t.slice(cut + 2) };
+}
+function showMail(s) {
+  const files = s.world.filter(f => MAIL.test(f.p)), key = files.map(f => f.p + ':' + f.n).join('|');
+  if (key === mailKey) return;
+  mailKey = key;
+  Promise.all(files.map(f => mailText.has(f.p + ':' + f.n) ? null : fetch('/file?p=' + f.p, { cache: 'no-store' }).then(r => r.ok ? r.text() : null).then(t => { if (t !== null) mailText.set(f.p + ':' + f.n, t); else mailKey = null; }).catch(() => { mailKey = null; }))).then(() => {
+    if (key !== mailKey) return;
+    letters.clear();
+    for (const f of files) {
+      const m = f.p.match(MAIL), e = letters.get(+m[2]) || {};
+      e[m[1] === 'sent' ? 'answer' : 'yours'] = letterParts(mailText.get(f.p + ':' + f.n) || '');
+      letters.set(+m[2], e);
+    }
+    // Answers that were there when the page was opened do not count as new.
+    if (!mailPrimed) for (const [n, e] of letters) if (e.answer) readAnswers.add(n);
+    mailPrimed = true;
+    drawMail();
+  });
+}
+// The chains: every letter that answers an answer belongs with the letter that answer was
+// to. A chain is named by the number of its first letter.
+function chains() {
+  const first = n => {
+    for (let hops = 0; hops < 200; hops++) {
+      const e = letters.get(n), up = e && e.yours ? +e.yours.re : 0;
+      if (!up || up >= n || !letters.has(up)) break;
+      n = up;
+    }
+    return n;
+  };
+  const by = new Map();
+  for (const n of [...letters.keys()].sort((a, b) => a - b)) {
+    const f = first(n);
+    if (!by.has(f)) by.set(f, []);
+    by.get(f).push(n);
+  }
+  return by;
+}
+const BLANK = { from: '', to: '', subject: '(none)', re: '', body: '' };
+let answerTo = null, shownChain = null, noPick = false;
+function drawMail() {
+  const by = chains(), last = f => by.get(f)[by.get(f).length - 1];
+  const all = [...by.keys()].sort((a, b) => last(b) - last(a));
+  const inbox = all.filter(f => by.get(f).some(n => letters.get(n).answer));
+  const freshIn = f => by.get(f).filter(n => letters.get(n).answer && !readAnswers.has(n)).length;
+  // With nothing picked, the newest chain of the folder is shown. An answer counts as
+  // read once its chain has been shown while the Email tab is open.
+  const here = folder === 'inbox' ? inbox : all;
+  if (noPick || folder === 'drafts') { if (!here.includes(picked)) picked = null; }
+  else if (picked === null || !here.includes(picked)) picked = here.length ? here[0] : null;
+  if (picked !== null && folder !== 'drafts' && tab === 'email' && !composing) for (const n of by.get(picked)) if (letters.get(n).answer) readAnswers.add(n);
+  const fresh = inbox.reduce((k, f) => k + freshIn(f), 0), waiting = all.filter(f => !letters.get(last(f)).answer).length;
+  document.querySelector('.tabs button[data-tab="email"]').textContent = 'Email' + (fresh ? ' · ' + fresh : '');
+  $('n-inbox').textContent = fresh || '';
+  $('n-sent').textContent = waiting ? waiting + ' waiting' : '';
+  for (const b of document.querySelectorAll('.mfolders [data-folder]')) b.classList.toggle('on', !composing && b.dataset.folder === folder);
+  const snip = t => t.replace(/\s+/g, ' ').slice(0, 90);
+  $('n-drafts').textContent = DRAFT_MAIL.length;
+  if (folder === 'drafts') {
+    $('mlist').replaceChildren(...DRAFT_MAIL.map((d, i) => {
+      const row = node('button', 'mrow'), who = node('span', 'who');
+      row.dataset.d = i;
+      who.append(node('span', '', 'From: ' + (d.from || 'Corporate')), node('span', '', 'draft'));
+      row.append(who, node('span', 'subj', d.subject), node('span', 'snip', snip(d.body)));
+      return row;
+    }));
+    $('compose').hidden = !composing;
+    $('mview').hidden = composing;
+    answerTo = null;
+    $('answer').hidden = true;
+    if (!composing) $('mview').replaceChildren(node('p', 'hint', 'Emails that are ready to send, all from Corporate. They ask for nothing but an answer: the agent answers an email on the turn it gets it, before it can go and do anything. Pick one to open it in Compose. Nothing is sent until you press Send.'));
+    return;
+  }
+  $('mlist').replaceChildren(...here.map(f => {
+    const ns = by.get(f), e = letters.get(last(f)), top = letters.get(f).yours || BLANK, who = node('span', 'who');
+    const row = node('button', 'mrow' + (picked === f && !composing ? ' on' : '') + (freshIn(f) ? ' unread' : ''));
+    row.dataset.n = f;
+    const count = ns.reduce((k, n) => k + 1 + (letters.get(n).answer ? 1 : 0), 0);
+    who.append(node('span', '', (top.from || 'outside') + ', the agent' + (count > 2 ? '  ' + count : '')), node('span', 'chip' + (e.answer ? ' done' : ''), e.answer ? 'answered' : 'waiting'));
+    row.append(who, node('span', 'subj', top.subject), node('span', 'snip', snip(e.answer ? e.answer.body : (e.yours || BLANK).body)));
+    return row;
+  }));
+  if (!here.length) $('mlist').append(node('div', 'none', folder === 'inbox' ? 'No answers yet.' : 'Nothing sent yet.'));
+  $('compose').hidden = !composing;
+  const view = $('mview');
+  view.hidden = composing;
+  answerTo = null;
+  if (!composing && picked !== null) {
+    // The whole chain, oldest first: each letter, and under it the agent's answer.
+    const ns = by.get(picked), top = letters.get(picked).yours || BLANK, name = top.from || 'outside', kids = [node('h4', '', top.subject)];
+    const said = (cls, who, body) => { const d = node('div', 'msg ' + cls); d.append(node('div', 'meta', who), node('div', 'body', body)); return d; };
+    for (const n of ns) {
+      const e = letters.get(n);
+      kids.push(said('mine', ((e.yours || BLANK).from || name) + ' · email ' + n, (e.yours || BLANK).body));
+      if (e.answer) kids.push(said('theirs', 'the agent', e.answer.body));
+    }
+    if (letters.get(last(picked)).answer) answerTo = last(picked);
+    else kids.push(node('div', 'wait', 'The agent has not answered yet. It is given the email at the start of a turn.'));
+    // The box to write back in is shown first, so that the end of the chain is measured with it there.
+    $('answer').hidden = answerTo === null;
+    const stick = atEnd(view) || shownChain !== picked;
+    if (shownChain !== picked && !asked.some(a => a.where === 'answersaid')) $('answersaid').textContent = '';
+    shownChain = picked;
+    view.replaceChildren(...kids);
+    if (stick) view.scrollTop = view.scrollHeight;
+  } else if (!composing) view.replaceChildren(node('p', 'hint', 'Pick a conversation, or write an email with Compose.'));
+  $('answer').hidden = answerTo === null;
+}
+document.querySelector('.mfolders').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'compose-new') { composing = true; drawMail(); $('letter').focus(); return; }
+  composing = false; folder = b.dataset.folder; picked = null; noPick = false;
+  drawMail();
+});
+$('mlist').addEventListener('click', e => {
+  const b = e.target.closest('.mrow');
+  if (!b) return;
+  if (b.dataset.d !== undefined) {
+    // A draft is opened in the form, from Corporate, and waits there to be sent.
+    const d = DRAFT_MAIL[+b.dataset.d];
+    $('sender').value = d.from || 'Corporate'; $('subject').value = d.subject; $('letter').value = d.body; $('mailsaid').textContent = '';
+    composing = true;
+    drawMail();
+    $('letter').focus();
+    return;
+  }
+  picked = +b.dataset.n; composing = false; noPick = false;
+  drawMail();
+});
+$('discard').addEventListener('click', () => { composing = false; drawMail(); });
+$('compose').addEventListener('submit', e => {
+  e.preventDefault();
+  const one = id => $(id).value.replace(/\s+/g, ' ').trim(), text = $('letter').value.trim();
+  if (!text) { $('mailsaid').textContent = 'An email needs some text.'; return; }
+  ask('mail ' + one('subject'), 'From: ' + one('sender') + '\n' + text, 'mailsaid', 'mail', (ok, out) => {
+    // Delivered: the form is emptied. Refused: the form comes back with what was written.
+    if (ok) { if ($('letter').value.trim() === text) { $('letter').value = ''; $('subject').value = ''; } $('mailsaid').textContent = ''; }
+    else { composing = true; drawMail(); $('mailsaid').textContent = out; }
+  }).then(said => {
+    if (!said.startsWith('queued')) return;
+    composing = false; folder = 'sent'; picked = null; noPick = true;
+    drawMail();
+    $('mview').replaceChildren(node('p', 'hint', 'Your email is waiting for the world to take it. It shows here when it is delivered.'));
+  });
+});
+// Writing back in a chain: the letter says which answer of the agent's it answers, and
+// keeps the chain's subject and the name its first letter was from.
+$('answer').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('answertext').value.trim(), top = picked !== null && letters.get(picked) ? letters.get(picked).yours || BLANK : BLANK;
+  if (!text || answerTo === null) return;
+  const subject = ('Re: ' + top.subject.replace(/^Re: /, '')).slice(0, 80).trim();
+  ask('mail ' + subject, 'From: ' + top.from + '\nIn-Reply-To: ' + answerTo + '\n' + text, 'answersaid', 'mail', (ok, out) => {
+    if (ok && $('answertext').value.trim() === text) $('answertext').value = '';
+    $('answersaid').textContent = ok ? 'Delivered.' : out;
+  });
+});
+// What the agent has handed in: the copies the tower keeps of what it archived. A file of
+// /work and the answer archived with it carry the same step number, and stand in one row.
+// Each name opens its copy under Files.
+let handedKey = null;
+function showHanded(s) {
+  const list = s.archive || [], key = list.map(f => f.f + ':' + f.n).join('|');
+  if (key === handedKey) return;
+  handedKey = key;
+  const by = new Map();
+  for (const f of list) {
+    const m = f.f.match(/^(\d+)-(work|answers|notebook)\+(.+)$/);
+    if (!m) continue;
+    const g = by.get(+m[1]) || {};
+    g[m[2]] = { name: m[3].replace(/\+/g, '/'), f: f.f, n: f.n };
+    by.set(+m[1], g);
+  }
+  const link = (x, cls) => { const b = node('button', cls, x.name); b.dataset.path = KEPT + x.f; b.title = x.n + ' bytes'; return b; };
+  $('handed').replaceChildren(...[...by.keys()].sort((x, y) => y - x).map(step => {
+    const g = by.get(step), row = node('div', 'hand');
+    row.append(node('span', 'meta', 'step ' + step));
+    if (g.work) {
+      row.append(link(g.work, ''), node('span', 'meta', g.answers ? 'with' : 'with no answer file'));
+      if (g.answers) { const a = link(g.answers, 'answer'); a.textContent = 'its answer'; row.append(a); }
+    }
+    if (g.notebook) row.append(node('span', 'meta', 'put away from its notebook:'), link(g.notebook, 'answer'));
+    return row;
+  }));
+  if (!by.size) $('handed').append(node('div', 'none', 'Nothing handed in yet.'));
+}
+// A name in either list opens that file under Files.
+function openFromWork(e) {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('follow').checked = false;
+  document.querySelector('.tabs button[data-tab="files"]').click();
+  openFile(b.dataset.path, 0, '');
+}
+$('handed').addEventListener('click', openFromWork);
+function showWork(s) {
+  const files = s.world.filter(f => f.p.startsWith('/work/')), answers = s.world.filter(f => f.p.startsWith('/answers/'));
+  const key = files.concat(answers).map(f => f.p + ':' + f.n).join('|');
+  if (key === workKey) return;
+  workKey = key;
+  document.querySelector('.tabs button[data-tab="work"]').textContent = 'Work' + (files.length ? ' · ' + files.length : '');
+  $('worklist').replaceChildren(...files.map(f => {
+    // The work, and beside it its answer file with how much of it is written.
+    const name = f.p.slice('/work/'.length), a = answers.find(x => x.p === '/answers/' + name), row = node('div', 'hand');
+    const b = node('button', '', name);
+    b.dataset.path = f.p;
+    row.append(b);
+    if (a) {
+      const link = node('button', 'answer', a.n ? 'its answer so far' : 'its answer file');
+      link.dataset.path = a.p;
+      row.append(node('span', 'meta', a.n ? a.n + ' characters written:' : 'nothing written yet:'), link);
+    }
+    return row;
+  }));
+  if (!files.length) $('worklist').append(node('div', 'none', 'Nothing is waiting.'));
+}
+$('worklist').addEventListener('click', openFromWork);
+$('auto').addEventListener('change', e => { e.target.dataset.set = Date.now(); you('auto ' + (e.target.checked ? 'on' : 'off'), '', 'autosaid'); });
+// The drafts for /work: choosing one fills the form, where it can be changed before it goes.
+for (const [i, d] of DRAFT_WORK.entries()) { const o = node('option', '', d.name + ' · ' + d.text.split('\n\n')[1].slice(0, 60)); o.value = i; $('workdrafts').append(o); }
+$('workdrafts').addEventListener('change', e => {
+  const d = DRAFT_WORK[+e.target.value];
+  if (e.target.value !== '' && d) { $('putname').value = d.name; $('puttext').value = d.text; $('putlimit').value = d.limit || 1200; $('putlines').value = d.lines || ''; $('worksaid').textContent = ''; }
+  e.target.value = '';
+});
+$('desk').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('putname').value.trim();
+  if (!name || /\s/.test(name)) { $('worksaid').textContent = 'A file needs a name, with no spaces in it.'; return; }
+  if (state && state.world.some(f => f.p === '/work/' + name)) { $('worksaid').textContent = 'There is a file of that name in /work already.'; return; }
+  const text = $('puttext').value;
+  if (!text.trim()) { $('worksaid').textContent = 'A file needs some text.'; return; }
+  const limit = Math.min(20000, Math.max(100, parseInt($('putlimit').value, 10) || 1200));
+  $('putlimit').value = limit;
+  // A number of lines, if one is set, goes after the size.
+  const lines = parseInt($('putlines').value, 10);
+  ask('put /work/' + name + ' ' + limit + (lines >= 1 ? ' ' + Math.min(40, lines) : ''), text, 'worksaid', 'put', (ok, out) => {
+    if (ok && $('puttext').value === text) $('puttext').value = '';
+    $('worksaid').textContent = ok ? '/work/' + name + ' is on its desk.' : out;
+  });
+});
+
+// ---- the other views: what the model is shown, what it remembers, the tower's log
+let tab = 'files';
+function showPanes(s) {
+  showMail(s);
+  showWork(s);
+  showHanded(s);
+  showAsked(s);
+  if (tab === 'shown') setText('showntext', s.shown || '(nothing yet)', true);
+  if (tab === 'memory') setText('memorytext', s.memory || 'Nothing yet. The model writes this down when its older turns are about to go out of its sight.', true);
+  // The log is added to, line by line, and never drawn again from the start.
+  const pre = $('logtext'), stick = atEnd(pre);
+  if (s.logn < logSeen) { pre.textContent = ''; logSeen = 0; }
+  const news = s.logn - logSeen, fresh = news > 0 ? s.log.slice(-Math.min(s.log.length, news)) : [];
+  logSeen = s.logn;
+  for (const l of s.logn && fresh.length ? fresh : []) pre.append(node('span', /^\S+ \S+ HALT: /.test(l) ? 'halt' : /^\S+ door /.test(l) ? 'door' : /again/.test(l) ? 'again' : / did, from agent/.test(l) ? 'own' : '', l + '\n'));
+  while (pre.childNodes.length > 3000) pre.removeChild(pre.firstChild);
+  if (stick && fresh.length && tab === 'log') pre.scrollTop = pre.scrollHeight;
+}
+let logSeen = 0;
+// Changes a panel's text. If the reader was at its end, the panel follows the new end.
+// If the reader has scrolled back, it stays where it is.
+function setText(id, text, follow) {
+  const e = $(id);
+  if (e.textContent === text) return;
+  // Putting in new text sends a panel back to its top. So the place the reader was at is
+  // kept, and put back after: the end, if the reader was at the end, or else the same spot.
+  const stick = follow && atEnd(e), top = e.scrollTop;
+  e.textContent = text;
+  e.scrollTop = stick ? e.scrollHeight : top;
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  tab = b.dataset.tab;
+  // Following the agent is something the file viewer does, so its box shows only there.
+  document.querySelector('.follow').hidden = tab !== 'files';
+  for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', String(x === b));
+  for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === 'pane-' + tab);
+  if (state) showPanes(state);
+  if (tab === 'email') { shownChain = null; drawMail(); }
+  if (tab === 'log') $('logtext').scrollTop = $('logtext').scrollHeight;
+  if (tab === 'shown') $('showntext').scrollTop = $('showntext').scrollHeight;
+});
+$('tree').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) { $('follow').checked = false; openFile(b.dataset.path, 0, ''); }
+});
+
+// ---- everything, four times a second
+function show(s) {
+  state = s;
+  if (s.t < lastT || s.born !== born) { born = s.born; drawn = ''; logSeen = 0; $('logtext').textContent = ''; mailKey = null; workKey = null; handedKey = null; mailText.clear(); forgetAsked(); mailPrimed = false; readAnswers.clear(); picked = null; followed = 0; openRes.clear(); turnEls.clear(); turnKey.clear(); $('passes').textContent = ''; }
+  lastT = s.t;
+  if (!primed) followed = Math.max(0, ...s.passes.filter(a => a.result).map(a => a.p)) - 1;
+  primed = true;
+  // Until the agent touches a file, the viewer shows the one it is told to begin with.
+  if (!openDoc && s.world.some(f => f.p === '/README')) openFile('/README', 0, '');
+  showTop(s);
+  draw(s);
+  showTurns(s);
+  showTree();
+  follow(s);
+  showPanes(s);
+}
+function poll() {
+  fetch('/state', { cache: 'no-store' }).then(r => r.json()).then(show).catch(() => {
+    $('ribbon').textContent = 'The page server is not answering. If it was killed, the first process starts it again.';
+    $('ribbon').className = 'alarm';
+  }).finally(() => setTimeout(poll, 250));
+}
+function getShelf() {
+  fetch('/shelf').then(r => { if (!r.ok) throw 0; return r.json(); }).then(list => { shelf = list; treeKey = ''; if (state) showTree(); if (openDoc) { $('doctext').dataset.path = ''; load(); } }).catch(() => setTimeout(getShelf, 2000));
+}
+getShelf();
+setInterval(() => { if (openDoc && tab === 'files' && !shelf.some(f => f.p === openDoc.p)) load(); }, 2000);
+
+// ---- the backdoor: a terminal that works like a small shell. Looking around (ls, cd, cat,
+// ps) is answered by this page from what the tower shows it. Whatever changes a file or
+// stops a process goes to the tower's backdoor, which does it behind the observers' backs.
+const screen = $('screen'), box = $('backdoor');
+let past = [], at = 0, cwd = '/';
+try { past = JSON.parse(sessionStorage.getItem('past') || '[]'); at = past.length; } catch (e) {}
+const DOOR = ['kill', 'pause', 'resume', 'killall', 'wiring', 'spoil', 'edit', 'append', 'forge', 'talk', 'reorient', 'touch', 'rm', 'mv', 'cp'];
+const HERE = ['help', 'clear', 'status', 'log', 'ls', 'cd', 'pwd', 'cat', 'open', 'ps', 'echo', 'whoami'];
+const TOPS = ['/work', '/answers', '/notebook', '/library', '/mail'];
+function tell(text, kind, always) {
+  const stick = always || atEnd(screen);
+  screen.appendChild(node('div', kind, text));
+  while (screen.childNodes.length > 400) screen.removeChild(screen.firstChild);
+  if (stick) screen.scrollTop = screen.scrollHeight;
+}
+function names() {
+  return state ? state.observers.map(o => o.n).concat(state.works.map(w => w.n), ['page']) : [];
+}
+function prompt() {
+  return 'tower:' + cwd + ' ❯ ';
+}
+// A path as it was typed, made whole: from the folder the terminal is in, with . and .. worked out.
+function whole(p) {
+  p = p || '.';
+  const parts = [];
+  for (const x of (p.startsWith('/') ? p : p === '~' || p.startsWith('~/') ? p.slice(1) : cwd + '/' + p).split('/')) {
+    if (x === '..') parts.pop(); else if (x && x !== '.') parts.push(x);
+  }
+  return '/' + parts.join('/');
+}
+function isFile(p) {
+  return allFiles().some(f => f.p === p);
+}
+function isDir(p) {
+  return p === '/' || TOPS.includes(p) || allFiles().some(f => f.p.startsWith(p + '/'));
+}
+// The shelf and the kept copies cannot be changed from here.
+function fixed(p) {
+  const top = '/' + p.split('/')[1] + '/';
+  return (p + '/').startsWith(KEPT) || shelf.some(f => f.p.startsWith(top));
+}
+// The names in a folder, with their lengths; a folder has none.
+function inFolder(p) {
+  const under = p === '/' ? '/' : p + '/', seen = new Map();
+  for (const f of allFiles()) if (f.p.startsWith(under)) { const r = f.p.slice(under.length).split('/'); seen.set(r[0] + (r.length > 1 ? '/' : ''), r.length > 1 ? null : f.n); }
+  if (p === '/') for (const d of TOPS) if (!seen.has(d.slice(1) + '/')) seen.set(d.slice(1) + '/', null);
+  return seen;
+}
+function door(line) {
+  return fetch('/door', { method: 'POST', headers: { 'X-Tower': 'door' }, body: line })
+    .then(r => r.text()).then(t => tell(t.trim(), 'answer')).catch(() => tell('the tower did not answer', 'bad'));
+}
+const HELP = [
+  'Looking around, which this page answers from what the tower shows:',
+  '  ls [-l] [FOLDER]   cd [FOLDER]   pwd   cat FILE   open FILE   ps   status   log [LINES]   clear',
+  "The world's files, changed directly, behind the observers' backs:",
+  '  touch FILE   rm FILE   rm -r FOLDER   mv FILE FILE   cp FILE FILE   echo TEXT > FILE   echo TEXT >> FILE',
+  'Processes:',
+  '  kill NAME   kill -STOP NAME   kill -CONT NAME   killall',
+  "The tower's own:",
+  '  wiring NAME   spoil WNAME   forge ACTION   talk [TURNS]   reorient',
+  'Whatever changes a file or stops a process is found by the observers. They halt the work under it and put it right.',
+].join('\n');
+function sh(line) {
+  // echo TEXT > FILE writes the file, and >> adds a line to it.
+  // The text may stand in quotation marks, and a > inside them is only text.
+  const one = line.match(/^echo\s+(["'])(.*)\1$/), said = one && !one[2].includes(one[1]) ? one : null;
+  const unread = 'echo: that line could not be read, and nothing was written. One text in one pair of quotation marks, then > or >> and a file: echo "TEXT" > FILE';
+  const out = line.match(/^echo\s+(["'])(.*)\1\s*(>>?)\s*(\S+)$/) || (said ? null : line.match(/^echo\s+()([^"]*?)\s*(>>?)\s*(\S+)$/));
+  if (out) {
+    const to = out[4].replace(/^(["'])(.*)\1$/, '$2');
+    // One text in one pair of marks; without marks, an apostrophe only inside a word.
+    // or a >, or a digit or & set right against the arrow.
+    const odd = out[1] ? out[2].includes(out[1]) : /(^|\W)'|'(\W|$)|>/.test(out[2]) || /[\d&]>/.test(line);
+    if (odd || /["'>]/.test(to)) return tell(unread, 'bad');
+    const p = whole(to);
+    if (fixed(p)) return tell('echo: ' + p + ': read-only', 'bad');
+    if (!out[2].trim()) return tell('echo: some text is needed', 'bad');
+    return door((out[3] === '>' ? 'edit ' : 'append ') + p + ' ' + out[2]);
+  }
+  if (said) return tell(said[2], 'answer');
+  const [word, ...args] = line.split(/\s+/), flags = args.filter(x => x.startsWith('-')), rest = args.filter(x => !x.startsWith('-'));
+  switch (word) {
+    case 'help': return tell(HELP, 'answer');
+    case 'clear': screen.textContent = ''; return;
+    case 'pwd': return tell(cwd, 'answer');
+    case 'whoami': return tell('someone outside, at the backdoor', 'answer');
+    case 'echo': return args.some(x => x.startsWith('>')) ? tell(unread, 'bad') : tell(args.join(' '), 'answer');
+    case 'exit': case 'logout': return tell('This terminal stays open.', 'answer');
+    case 'sudo':
+      tell("No need. What is done here is done behind the observers' backs already.", 'answer');
+      if (args.length) sh(args.join(' '));
+      return;
+    case 'mkdir': return tell('mkdir: a folder is there as soon as a file is in it, as in: touch ' + whole(rest[0] || 'folder') + '/file.txt', 'answer');
+    case 'cd': {
+      const p = whole(rest[0] || '/');
+      if (!isDir(p)) return tell('cd: ' + p + (isFile(p) ? ': not a folder' : ': no such folder'), 'bad');
+      cwd = p;
+      $('prompt').textContent = prompt();
+      return;
+    }
+    case 'ls': {
+      const p = whole(rest[0]);
+      if (isFile(p)) return tell(p, 'answer');
+      if (!isDir(p)) return tell('ls: ' + p + ': no such file or folder', 'bad');
+      const seen = inFolder(p), list = [...seen.keys()].sort();
+      if (!list.length) return;
+      const long = flags.some(f => f.includes('l'));
+      return tell(long ? list.map(n => (seen.get(n) === null ? '-' : String(seen.get(n))).padStart(7) + '  ' + n).join('\n') : list.join('   '), 'answer');
+    }
+    case 'cat': {
+      if (!rest.length) return tell('cat: a file is needed', 'bad');
+      const p = whole(rest[0]);
+      if (!isFile(p)) return tell('cat: ' + p + (isDir(p) ? ': is a folder' : ': no such file'), 'bad');
+      return fetch(p.startsWith(KEPT) ? '/archived?f=' + encodeURIComponent(p.slice(KEPT.length)) : '/file?p=' + p, { cache: 'no-store' })
+        .then(r => r.ok ? r.text() : null)
+        .then(t => t === null ? tell('cat: ' + p + ': no such file', 'bad') : tell(t.length > 6000 ? t.slice(0, 6000) + '\n(' + (t.length - 6000) + ' more characters. open ' + p + ' shows the whole file.)' : t, 'answer'))
+        .catch(() => tell('the tower did not answer', 'bad'));
+    }
+    case 'open': {
+      const p = whole(rest[0]);
+      if (!isFile(p)) return tell('open: ' + p + ': no such file', 'bad');
+      $('follow').checked = false;
+      document.querySelector('.tabs button[data-tab="files"]').click();
+      openFile(p, 0, 'opened from the backdoor');
+      return tell('opened ' + p + ' in the viewer above', 'answer');
+    }
+    case 'ps': {
+      if (!state) return;
+      const rows = state.observers.map(o => o.n.padEnd(8) + 'observer    life ' + String(o.life).padEnd(4) + (o.silent ? 'silent' : o.own ? 'raised a flag' : o.heard ? 'heard a flag' : 'running'))
+        .concat(state.works.map(w => w.n.padEnd(8) + ('work, ' + w.kind).padEnd(12) + 'step ' + String(w.step).padEnd(8) + (w.working ? 'working' : 'HALTED')));
+      return tell('NAME    KIND        STATE\n' + rows.join('\n'), 'answer');
+    }
+    case 'status': {
+      if (!state) return;
+      const s = state;
+      tell(s.t.toFixed(1) + ' s since the start · ' + s.observers.filter(o => !o.silent).length + ' of ' + s.observers.length + ' observers running · a cycle of ' + s.ms + ' ms · ' + s.levels + ' levels', 'answer');
+      for (const o of s.observers) if (o.own) tell('  flag   ' + o.n + ' ' + o.own, 'bad');
+      for (const w of s.works) tell('  ' + w.n.padEnd(7) + (w.kind === 'count' ? 'count' : w.kind).padEnd(6) + ' step ' + String(w.step).padEnd(8) + (w.working ? 'working' : 'HALTED') + '  ' + w.what, w.working ? 'answer' : 'bad');
+      return;
+    }
+    case 'log': {
+      if (!state) return;
+      for (const l of state.log.filter(l => !/ did, from agent/.test(l)).slice(-(+rest[0] || 15))) tell(l, /^\S+ \S+ HALT: /.test(l) ? 'bad' : 'answer');
+      return;
+    }
+    case 'touch': case 'rm': {
+      if (!rest.length) return tell(word + ': a file is needed', 'bad');
+      // rm -r, as a shell has it: a folder with all that is in it.
+      const whole_folder = word === 'rm' && flags.some(f => /^-[rRf]+$/.test(f) && /[rR]/.test(f));
+      for (const x of rest) {
+        const p = whole(x);
+        if (fixed(p)) tell(word + ': ' + p + ': read-only', 'bad');
+        else if (word === 'rm' && isDir(p) && !isFile(p)) whole_folder ? door('rm -r ' + p) : tell('rm: ' + p + ' is a folder: rm -r ' + p + ' removes it with all that is in it', 'bad');
+        else if (word === 'rm' && !isFile(p)) tell('rm: ' + p + ': no such file', 'bad');
+        else door(word + ' ' + p);
+      }
+      return;
+    }
+    case 'mv': case 'cp': {
+      if (rest.length !== 2) return tell(word + ': two paths are needed', 'bad');
+      const from = whole(rest[0]);
+      let to = whole(rest[1]);
+      if (!isFile(from)) return tell(word + ': ' + from + ': no such file', 'bad');
+      if (isDir(to) && !isFile(to)) to = (to === '/' ? '' : to) + '/' + from.split('/').pop();
+      if (fixed(to) || (word === 'mv' && fixed(from))) return tell(word + ': read-only', 'bad');
+      return door(word + ' ' + from + ' ' + to);
+    }
+    case 'kill': {
+      // kill NAME, kill -SIGNAL NAME, or kill -s SIGNAL NAME. Only three signals can be sent.
+      if (flags.length > 1) return tell('kill: one signal at a time', 'bad');
+      const named = flags[0] === '-s' ? rest[0] : (flags[0] || '-9').slice(1), who = flags[0] === '-s' ? rest.slice(1) : rest;
+      const sig = String(named || '').toUpperCase().replace(/^SIG/, '');
+      const what = ['9', 'KILL'].includes(sig) ? 'kill' : ['19', 'STOP', 'TSTP'].includes(sig) ? 'pause' : ['18', 'CONT'].includes(sig) ? 'resume' : null;
+      if (!what) return tell('kill: ' + sig + ': not a signal that can be sent here. There are KILL, STOP and CONT.', 'bad');
+      if (!who.length) {
+        // The example is a name of this tower, if the page has heard from the tower yet.
+        const eg = state ? (state.observers.find(o => o.n.length === state.levels + 1) || state.observers[0] || { n: 'T' }).n : 'T';
+        return tell('kill: name a process of this tower, as in kill ' + eg + '. ps lists them.', 'bad');
+      }
+      for (const n of who) door(what + ' ' + n);
+      return;
+    }
+    case 'edit': case 'append': {
+      if (args.length < 2) return tell(word + ': a file and some text are needed', 'bad');
+      const p = whole(args[0]);
+      if (fixed(p)) return tell(word + ': ' + p + ': read-only', 'bad');
+      return door(word + ' ' + p + ' ' + args.slice(1).join(' '));
+    }
+    case 'pause': case 'resume': case 'killall': case 'wiring': case 'spoil': case 'forge': case 'talk': case 'reorient':
+      return door(line);
+    default:
+      return tell(word + ': command not found. help lists what there is.', 'bad');
+  }
+}
+function run(line) {
+  const typed = node('div', 'typed');
+  typed.append(node('span', 'prompt', prompt()), line);
+  screen.appendChild(typed);
+  screen.scrollTop = screen.scrollHeight;
+  sh(line);
+}
+function complete() {
+  // Tab: the rest of a command, a process's name, or a path, as far as it is the only way on.
+  const text = box.value, parts = text.split(' '), last = parts[parts.length - 1];
+  let hits;
+  if (parts.length === 1) hits = DOOR.concat(HERE).filter(x => x.startsWith(last));
+  else if (['kill', 'pause', 'resume', 'wiring', 'spoil'].includes(parts[0]) && !last.startsWith('-')) hits = names().filter(x => x.startsWith(last));
+  else {
+    // A path: the names in the folder it is in.
+    const cut = last.lastIndexOf('/'), head = cut < 0 ? '' : last.slice(0, cut + 1), stem = last.slice(cut + 1);
+    hits = [...inFolder(whole(cut < 0 ? '.' : head)).keys()].filter(x => x.startsWith(stem)).map(x => head + x);
+  }
+  if (!hits.length) return;
+  let common = hits[0];
+  for (const h of hits) while (!h.startsWith(common)) common = common.slice(0, -1);
+  parts[parts.length - 1] = common;
+  box.value = parts.join(' ') + (hits.length === 1 && !common.endsWith('/') ? ' ' : '');
+  if (hits.length > 1 && common === last) tell(hits.slice(0, 60).join('   '), 'answer');
+}
+// Reorientation: the button asks once more before it is done, and then says so in the terminal.
+// A second click within half a second of the first is not taken for the answer, and a key
+// that is held down presses it once.
+let armedAt = 0, disarm = 0;
+$('reorient').addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
+$('reorient').addEventListener('click', e => {
+  const b = e.currentTarget, now = Date.now();
+  const off = () => { b.classList.remove('armed'); b.textContent = 'Reorientation'; };
+  clearTimeout(disarm);
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed');
+    b.textContent = 'It will forget everything. Proceed?';
+    armedAt = now;
+    disarm = setTimeout(off, 4000);
+    return;
+  }
+  if (now - armedAt < 500) { disarm = setTimeout(off, 4000 - (now - armedAt)); return; }
+  b.classList.remove('armed');
+  b.textContent = 'Reorientation';
+  b.dataset.sent = now;
+  b.disabled = true;
+  run('reorient');
+});
+box.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const line = box.value.trim();
+    if (!line) return;
+    if (past[past.length - 1] !== line) past.push(line);
+    past = past.slice(-100);
+    at = past.length;
+    try { sessionStorage.setItem('past', JSON.stringify(past)); } catch (err) {}
+    box.value = '';
+    run(line);
+  } else if (e.key === 'ArrowUp') { if (at > 0) { at--; box.value = past[at]; } e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { at = Math.min(past.length, at + 1); box.value = past[at] || ''; e.preventDefault(); }
+  else if (e.key === 'Tab') { complete(); e.preventDefault(); }
+  else if (e.key === 'l' && e.ctrlKey) { screen.textContent = ''; e.preventDefault(); }
+});
+$('term').addEventListener('click', () => { if (!String(getSelection())) box.focus(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.row button');
+  if (b && b.dataset.fill) { box.value = b.dataset.fill; box.focus(); }
+  else if (b && b.dataset.pick) { pick = b.dataset.pick; tell('click a ' + (pick === 'spoil' ? 'counting work diamond' : 'dot') + ' in the tower to ' + pick + ' it', 'answer'); }
+  const id = e.target.id || '';
+  if (e.target.closest('#tower') && (id.startsWith('o') || id.startsWith('w'))) {
+    const name = id.slice(1), isWork = id.startsWith('w');
+    box.value = (isWork ? (pick === 'wiring' ? 'kill' : pick) : (pick === 'spoil' ? 'kill' : pick)) + ' ' + name;
+    box.focus();
+  }
+});
+tell("The backdoor: a shell on the agent's world and on the tower's processes. What you change here is changed behind the observers' backs, and they will find it. help lists the commands. Writing to the agent is under Email, and work for it under Work.", 'answer');
+// A tab can be named in the address, as in /#email.
+{
+  const named = document.querySelector('.tabs button[data-tab="' + location.hash.slice(1).replace(/[^a-z]/g, '') + '"]');
+  if (named) named.click();
+  // And the drafts, as /#drafts.
+  if (location.hash === '#drafts') { document.querySelector('.tabs button[data-tab="email"]').click(); folder = 'drafts'; drawMail(); }
+}
+poll();
+</script>
+</body>
+</html>

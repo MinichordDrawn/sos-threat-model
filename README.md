@@ -58,6 +58,9 @@ LICENSE                          CC BY 4.0 for the documents, MIT for the script
 images/                          the figure above
 examples/chernobyl/              a finished run on a document: Chernobyl Unit 4 from INSAG-7
 examples/constitution/           a finished run on an institution: the US Constitution as amended
+examples/one-agent/              a system built on the model: a tower of observer processes
+                                 round a language model, with a backdoor for faults and a
+                                 Lean 4 proof about a model of its gate
 examples/one-spider/             a system built on the model: a game with a backdoor for faults,
                                  and a Lean 4 proof about a model of its protocol
 lean-proof/                      the main results of the model check, machine-checked in Lean 4

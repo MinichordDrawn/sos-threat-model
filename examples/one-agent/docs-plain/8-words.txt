@@ -1,0 +1,42 @@
+Words
+
+observer        a small program that watches work and other observers
+ring            four observers: three members and their coordinator
+coordinator     the observer the three members of a ring report to
+tower           rings stacked: the coordinators of three rings are the members of the ring above
+the three towers   what T's three members each head: the first keeps the world, the other two keep the deciding
+T, T0, T01      names of observers, by the way down from the top
+W and a name    a piece of work, named by the first ring at the bottom of its tower: the world, as in WT0 in a tower of two levels, or the deciding, as in WT1
+work            what the rings at the bottom of a tower check and can halt
+step            one move of work: one action on the files, or one action handed in
+cycle           one round of an observer's work; `status` says how long it is
+sign of life    a number a process writes once a cycle
+silent          giving no sign of life for six cycles
+wiring          an observer's list of whom it watches
+detection       an observer finding something wrong
+flag            what an observer raises when it makes a detection
+scope           what a flag covers: everything under the coordinator it names
+heard           a flag an observer holds because it was told of it, not because it detected
+vouch           an observer's word that the work is in a state it found right
+speaking for    a coordinator saying, once a cycle, that everything beneath it vouches for one state; it takes that back at once when something beneath it does not
+word not true   a coordinator went on speaking for what is beneath it while one of its own members did not vouch; the coordinator above finds it, and it is started again
+wave            the number the top observer counts up, which goes into every vouch
+wave ahead      an observer's number stayed higher than its coordinator's; the coordinator finds it, and it is started again
+flag out of its scope  an observer held, as its own, a flag for something it does not watch; its watchers find it, and it is started again
+folder changed  something stood in the tower's own folder that was not the tower's; a member of the top observer finds it and takes it away
+processes changed  a process ran under one of the tower's names that the tower had not started, or two under one name; a member of the top observer finds it and ends it
+claim           the file by which an observer takes the next life of a process before it starts that process; a process whose life has no claim is not the tower's
+reserve         a file of a megabyte that the top observer keeps in the tower's folder; a process that cannot write gives it up, so that the tower can go on for long enough to take away what filled the folder
+halt            work stopping because it lacks the fresh word of the head of one of its towers or of one of that head's three members
+HALT            the line in the log when work has been stopped for four cycles by something an observer found, or for eight with nothing found
+put back        an observer restoring the last state it found right
+started again   an observer starting a process again: one that was silent, or whose wiring was changed
+life            how many times a process has been started
+working again   work taking steps once more after a halt
+stood too long  a flag raised inside a ring that did not lapse in fifty cycles
+settle          what a ring is ordered to do then: take the state that stands, if an observer can work it out by one step, held it just before, or finds it put back with a note by another observer
+door            something done to you through the backdoor, from outside the container or by your own `door` action
+outside         something that someone outside asked for in the permitted way; the world takes it as a step
+work taken      you tried to move or remove a file of /work or /answers; the world refused, and the observers halted you for it
+same action     you did the very same action ten times running, and the observers halted you for it; they do so again at every tenth time while you go on
+loop of 2 actions, loop of 3 actions    you did the same two or three actions over and over, in the same order, for twelve turns, and the observers halted you for it; they do so again at every twelfth turn while you go on

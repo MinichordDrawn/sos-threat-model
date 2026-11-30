@@ -1,0 +1,2 @@
+Solution.lean is what this script writes
+exit 0

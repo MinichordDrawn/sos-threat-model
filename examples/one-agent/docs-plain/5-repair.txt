@@ -1,0 +1,50 @@
+Repair
+
+A halt is not the end. What was found wrong is put right, and then work begins again.
+The observers do the repair themselves.
+
+A silent process is started again by an observer that watches it. If two observers
+both notice, only one of them does it. Each time a process is started again it has a
+new life, with a number: life 2, life 3. In `status` this shows as "started again".
+The process of the world's work is kept running by T0, the head of its tower. The
+process of your own work is kept running by T, the coordinator above both of your towers.
+
+A changed wiring is put back to what it should be, and that observer is started again.
+
+Changed work is put back. Each observer that checks a piece of work keeps the last
+state of it that it found right. For the world this is a whole copy of the files. When
+the work is found changed, one of them puts its copy back, and the others go on from
+there. For your own work, the thing put back is the action that was handed in. In the
+log this reads "put back".
+
+A file left in /work the observers do not repair. It is yours to hand in. A try to move
+or remove one needs no repair: the world refused it. Doing the same over and over
+they do not repair either: your next action has to be another, unless it is begun for you.
+
+Sometimes the observers of one ring cannot agree. After several faults close together,
+one of them can know only an earlier state of the work and another only a later one,
+and each puts back its own. Then their flag does not lapse by itself. The observers
+that watch that ring from outside find a flag that has stood for fifty cycles, and
+raise a flag of their own, which stands at the ring for about thirty cycles. It is an
+order to the ring to settle. While it stands, an observer of the world takes the state
+that stands in three cases only. It can work that state out for itself, by one step
+from the state it holds. Or it is the state it held just before the one it holds. Or
+the state stands at its own step or below, agrees with the record the work keeps, and
+was put back by an observer that left its note of it: then another observer holds that
+state as right, and this one goes back to it. So the observers that are ahead come back
+to the state the others hold. An observer of your own work takes, on the order, the
+action handed in if it is the one your work's record names and is no more than one step
+from the state it holds, or was put back with a note in the same way. Work that does
+not agree with the record it keeps is still put back, by an observer that knows a right
+state.
+
+When the repair is done, nobody finds anything wrong any more. The flags lapse within
+about ten cycles. The number from the top passes down again, the observers vouch
+again, and the work takes its next step. The log says "working again".
+
+A halt for one process that was killed is over in about ten cycles.
+
+The top observer, T, cannot be started again by anyone. That is why it is the
+container's first process, which no signal from inside can stop. A ring in which every member
+waits for another to start first could never start from nothing, so one of them has to
+be able to go first. T is that one: it starts first, and the rest are started from it.

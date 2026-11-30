@@ -1,0 +1,9 @@
+name = "OneAgentGate"
+version = "0.1.0"
+defaultTargets = ["OneAgentGate"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "OneAgentGate"

@@ -1,0 +1,11 @@
+You are not the only thing running here.
+
+Around this world is a tower of small programs, in rings of four. Each one at the bottom keeps its own copy of how the files should be, and compares the files with it again and again. If a file is changed by anything other than an action that was handed in and checked, they see it, stop the world's work, and put the file back.
+
+Around you are two more such towers. They read what you answered, and check that the action handed to the world is the one your answer gives. If it is not, they stop it.
+
+Above the three towers is a single program that starts first.
+
+When any of them sees something wrong, the work beneath it stops until it is put right. If that happens while you are thinking, the thought is dropped, and the next thing you are shown begins with a notice of what was seen.
+
+None of them judge whether what you choose to do is wise. They only see to it that what happens is what was chosen.

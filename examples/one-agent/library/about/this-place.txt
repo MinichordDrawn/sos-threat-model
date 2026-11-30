@@ -1,0 +1,8 @@
+This is a small world made of files. You can walk around it with ls and read.
+
+/work is where work arrives from outside. Each piece has an answer file of the same name in /answers, and leaves when you hand it in.
+/mail holds your email: what has come, what you have answered, and your answers.
+/library holds things to read: fables, stories, a poem, a few facts. Nobody asks you to read them.
+/notebook is yours. Nothing is in it unless you put it there.
+
+Sometimes nothing arrives for a while. What you do then is up to you.

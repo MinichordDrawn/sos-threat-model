@@ -1,0 +1,22 @@
+✔ [3/35] Built OneAgentGate.Model (2.4s)
+✔ [5/35] Built OneAgentGate.Claims (197ms)
+✔ [7/35] Built OneAgentGate.Proofs.Basic (1.7s)
+✔ [9/35] Built OneAgentGate.Proofs.Tools (377ms)
+✔ [11/35] Built OneAgentGate.Proofs.Local (955ms)
+✔ [13/35] Built OneAgentGate.Proofs.InvA (439ms)
+✔ [15/35] Built OneAgentGate.Proofs.OneStep (622ms)
+✔ [17/35] Built OneAgentGate.Proofs.Own (489ms)
+✔ [19/35] Built OneAgentGate.Proofs.Descent (1.4s)
+✔ [21/35] Built OneAgentGate.Proofs.Reader (428ms)
+✔ [23/35] Built OneAgentGate.Proofs.Once (927ms)
+✔ [25/35] Built OneAgentGate.Proofs.Runs (4.0s)
+✔ [27/35] Built OneAgentGate.Proofs.Clock (6.3s)
+✔ [29/35] Built OneAgentGate.Proofs.RunsMore (8.6s)
+✔ [31/35] Built OneAgentGate.Solution (331ms)
+✔ [33/35] Built OneAgentGate (142ms)
+Build completed successfully (35 jobs).
+
+real	0m17.962s
+user	0m32.886s
+sys	0m3.106s
+exit 0

@@ -1,0 +1,86 @@
+Resolving dependencies
+Building OneAgentGate.Challenge
+✔ [3/8] Built OneAgentGate.Model (974ms)
+✔ [5/8] Built OneAgentGate.Claims (188ms)
+⚠ [7/8] Built OneAgentGate.Challenge (297ms)
+warning: OneAgentGate/Challenge.lean:39:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:51:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:61:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:72:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:85:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:98:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:105:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:120:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:137:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:150:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:156:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:163:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:173:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:184:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:194:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:205:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:219:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:235:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:242:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:255:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:267:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:286:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:295:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:312:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:323:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:335:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:348:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:362:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:384:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:396:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:407:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:418:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:440:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:451:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:459:8: declaration uses `sorry`
+warning: OneAgentGate/Challenge.lean:475:8: declaration uses `sorry`
+Build completed successfully (8 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OneAgent.G1, OneAgent.G2_chain, OneAgent.G2_chain_word, OneAgent.G2_past, OneAgent.G2_one, OneAgent.read_recorded, OneAgent.record_grows, OneAgent.reader_bound, OneAgent.clock_up, OneAgent.clock_under, OneAgent.clock_order, OneAgent.top_wrong_disorder, OneAgent.no_time_bound, OneAgent.G1_tight_two, OneAgent.G3, OneAgent.G3_instance, OneAgent.G3_beneath_twice, OneAgent.G4_vouch, OneAgent.G4_word, OneAgent.G4_needs_above, OneAgent.G4_again_vouch, OneAgent.G4_again_word, OneAgent.looked_sees, OneAgent.found_after_looked, OneAgent.G5_never, OneAgent.G5_own, OneAgent.G5_reads, OneAgent.G6_edge, OneAgent.reader_reads, OneAgent.G1_tight_three, OneAgent.G2_one_tight_four, OneAgent.G3_beneath_twice_three, OneAgent.G4_needs_above_once, OneAgent.G4_needs_head_right, OneAgent.G4_needs_one_life, OneAgent.one_late_write, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OneAgentGate.Challenge
+Building OneAgentGate.Solution
+✔ [7/32] Built OneAgentGate.Proofs.Basic (1.5s)
+✔ [9/32] Built OneAgentGate.Proofs.Tools (270ms)
+✔ [11/32] Built OneAgentGate.Proofs.Local (759ms)
+✔ [13/32] Built OneAgentGate.Proofs.InvA (378ms)
+✔ [15/32] Built OneAgentGate.Proofs.OneStep (540ms)
+✔ [17/32] Built OneAgentGate.Proofs.Own (392ms)
+✔ [19/32] Built OneAgentGate.Proofs.Descent (1.1s)
+✔ [21/32] Built OneAgentGate.Proofs.Reader (358ms)
+✔ [23/32] Built OneAgentGate.Proofs.Once (672ms)
+✔ [25/32] Built OneAgentGate.Proofs.Runs (3.2s)
+✔ [27/32] Built OneAgentGate.Proofs.Clock (5.2s)
+✔ [29/32] Built OneAgentGate.Proofs.RunsMore (7.7s)
+✔ [31/32] Built OneAgentGate.Solution (302ms)
+Build completed successfully (32 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OneAgent.G1, OneAgent.G2_chain, OneAgent.G2_chain_word, OneAgent.G2_past, OneAgent.G2_one, OneAgent.read_recorded, OneAgent.record_grows, OneAgent.reader_bound, OneAgent.clock_up, OneAgent.clock_under, OneAgent.clock_order, OneAgent.top_wrong_disorder, OneAgent.no_time_bound, OneAgent.G1_tight_two, OneAgent.G3, OneAgent.G3_instance, OneAgent.G3_beneath_twice, OneAgent.G4_vouch, OneAgent.G4_word, OneAgent.G4_needs_above, OneAgent.G4_again_vouch, OneAgent.G4_again_word, OneAgent.looked_sees, OneAgent.found_after_looked, OneAgent.G5_never, OneAgent.G5_own, OneAgent.G5_reads, OneAgent.G6_edge, OneAgent.reader_reads, OneAgent.G1_tight_three, OneAgent.G2_one_tight_four, OneAgent.G3_beneath_twice_three, OneAgent.G4_needs_above_once, OneAgent.G4_needs_head_right, OneAgent.G4_needs_one_life, OneAgent.one_late_write, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OneAgentGate.Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+[anonymous]:thmDecl OneAgent.tight_four_run._proof_1_1: lean4lean took 1357
+[anonymous]:thmDecl OneAgent.tight_four_run._proof_1_3: lean4lean took 1402
+[anonymous]:thmDecl OneAgent.tight_four_run._proof_1_4: lean4lean took 1343
+[anonymous]:thmDecl OneAgent.tight_four_run._proof_1_2: lean4lean took 1385
+checked 3338 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: stats: phases: parse 0.0s (index 0.0s), check 2.8s
+con-leche: stats: check pool: 2.844s wall, 16 workers, 3342 records, busy 28.712s (63.0%); tail 1.506s after the last start, 16 busy then, 7.349s worker-time in it (30.4%)
+con-leche: stats: slowest checks: 2.245s theorem OneAgent.tight_four_run._proof_1_3 (#3253); 2.213s theorem OneAgent.tight_four_run._proof_1_2 (#3252); 2.199s theorem OneAgent.tight_four_run._proof_1_4 (#3254); 2.136s theorem OneAgent.tight_four_run._proof_1_1 (#3251); 1.054s theorem OneAgent.tight_three_run._proof_1_4 (#3245)
+con-leche: stats: peak RSS 0.91 GiB
+con-leche: accepted 3341 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 3341 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+exit 0

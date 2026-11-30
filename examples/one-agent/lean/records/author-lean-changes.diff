@@ -1,0 +1,545 @@
+diff -ru -x .lake base/lean/Axioms.lean one-agent-gate-final/lean/Axioms.lean
+--- base/lean/Axioms.lean	2026-11-29 10:47:27.453852541 -0800
++++ one-agent-gate-final/lean/Axioms.lean	2026-11-29 10:54:04.226222500 -0800
+@@ -27,3 +27,11 @@
+ #print axioms OneAgent.G5_own
+ #print axioms OneAgent.G5_reads
+ #print axioms OneAgent.G6_edge
++#print axioms OneAgent.reader_reads
++#print axioms OneAgent.G1_tight_three
++#print axioms OneAgent.G2_one_tight_four
++#print axioms OneAgent.G3_beneath_twice_three
++#print axioms OneAgent.G4_needs_above_once
++#print axioms OneAgent.G4_needs_head_right
++#print axioms OneAgent.G4_needs_one_life
++#print axioms OneAgent.one_late_write
+diff -ru -x .lake base/lean/OneAgentGate/Challenge.lean one-agent-gate-final/lean/OneAgentGate/Challenge.lean
+--- base/lean/OneAgentGate/Challenge.lean	2026-11-29 10:47:27.653337141 -0800
++++ one-agent-gate-final/lean/OneAgentGate/Challenge.lean	2026-11-29 11:34:22.260257400 -0800
+@@ -9,7 +9,8 @@
+ up: `T` is `[]`, `T0` is `[0]`, `T01` is `[1, 0]`. `s.obs Y k` is what life `k` of observer
+ `Y` holds. `P.overlap` says whether an earlier life of an observer can go on beside its
+ latest (spec 6.2); a statement about every tower `P` that does not mention it holds either
+-way. The runs that are shown to exist are in towers without it.
++way. The runs that are shown to exist are in towers without it, but for the two in
++`twoLivesTower` (`G4_needs_one_life`, `one_late_write`), which show what it changes.
+ 
+ Wave numbers here are the numbers the processes hold and write, not the count of `T` at
+ the moment something happens: see `no_time_bound`.
+@@ -123,6 +124,24 @@
+     ∃ m, Event.found Y x m ∈ s.log ∧ N ≤ m + P.few * lagRight (depth P Y) := by
+   sorry
+ 
++/-- A reader that reads a gate list one file at a time, at moments of its own, as
++`vouched_number` does for `world_seen` and `world_vouches`. Suppose that for every observer
++`Z` of the gate list of `W` there is a state `t` of the run, with `s` reached from `t` by
++the steps `as`, in which the file read as what `Z` says names `x` with a number no more than
++`FEW` behind `N`. Then in `s`, after the last of those reads or at it, the record holds for
++every such `Z` that does right its word (or look) of `x` with such a number; and every
++observer `Y` that checks `W`, does right and has nobody doing wrong on the way down to it
++found `x` right in a look with a number `m`, `N ≤ m + FEW * (d / 2 + 1)`. Nothing is said of
++whether the reader read those words before, of a mark on the work file, or of an observer
++with someone doing wrong above it. -/
++theorem reader_reads {s : State} (h : Reach P s) {W : Work} {x : St} {N : Nat}
++    (hread : ∀ Z, Z ∈ gateList P W → ∃ (t : State) (as : List Action), Reach P t
++      ∧ run P t as = some s ∧ (saysF P t Z).st = some x ∧ N ≤ (saysF P t Z).num + P.few) :
++    (∀ Z, Z ∈ gateList P W → P.bad Z = false → ∃ n, N ≤ n + P.few ∧ said P Z x n ∈ s.log)
++      ∧ ∀ Y, Under P W Y → checks P Y = true → ChainRight P Y →
++          ∃ m, Event.found Y x m ∈ s.log ∧ N ≤ m + P.few * lagRight (depth P Y) := by
++  sorry
++
+ /-! ### What the wave numbers are worth -/
+ 
+ /-- While `X` and every observer above it, up to and with `T`, do not do wrong, and no
+@@ -179,6 +198,35 @@
+         ∧ ∀ m, Event.found [0, 0] x m ∈ rest → m + plainTower.few = N := by
+   sorry
+ 
++/-- The bound of G1 is reached at depth 2. In a tower of three levels with rings of three,
++`FEW` = 5 and no fault, there is a run with a step from `x` in which every look of `T000`
++(two levels below the head `T0`) that found `x` right has a number exactly
++`FEW * (2 / 2 + 1)`, that is `2 * FEW`, below `N`; and there is such a look. -/
++theorem G1_tight_three :
++    ∃ s, Reach plainThree s ∧ ∃ (c : Nat) (x : St) (N : Nat) (rest : List Event),
++      s.log = Event.begin Work.first c x N :: rest
++        ∧ (∃ m, Event.found [0, 0, 0] x m ∈ rest)
++        ∧ ∀ m, Event.found [0, 0, 0] x m ∈ rest →
++            m + plainThree.few * lagRight (depth plainThree [0, 0, 0]) = N := by
++  sorry
++
++/-- The bound of `G2_one` is reached at depth 3. In a tower of four levels with rings of
++three and `FEW` = 5 in which only `T00` does wrong (so at most one observer does), there is a
++run with a step from `x` in which every look of `T0000` (three levels below the head `T0`,
++with `T00` on the way down to it) that found `x` right has a number exactly
++`FEW * lagOne 3`, that is `3 * FEW`, below `N`; and there is such a look. Here the bound of
++`G2_past`, with `T00` one level below the head, is the same. -/
++theorem G2_one_tight_four :
++    OneWrong oneWrongFour
++      ∧ lagPast (depth oneWrongFour [0, 0, 0, 0]) (depth oneWrongFour [0, 0])
++          = lagOne (depth oneWrongFour [0, 0, 0, 0])
++      ∧ ∃ s, Reach oneWrongFour s ∧ ∃ (c : Nat) (x : St) (N : Nat) (rest : List Event),
++        s.log = Event.begin Work.first c x N :: rest
++          ∧ (∃ m, Event.found [0, 0, 0, 0] x m ∈ rest)
++          ∧ ∀ m, Event.found [0, 0, 0, 0] x m ∈ rest →
++              m + oneWrongFour.few * lagOne (depth oneWrongFour [0, 0, 0, 0]) = N := by
++  sorry
++
+ /-! ### G3. No word twice -/
+ 
+ /-- G3. A work process never opens its gate on a write of a vouch or word, by an observer
+@@ -210,6 +258,22 @@
+         ∧ c ≠ c' ∧ (looksOf [0, 0, 0] s.log).length = 1 := by
+   sorry
+ 
++/-- The same in the program's own shape. In a tower of three levels with rings of three,
++`FEW` = 5 and no fault, there is a run in which the world's work begins two steps from one
++state, in two cycles, and each of the nine members of the rings at the bottom of the world's
++tower, `T000` to `T022`, checks that work, is not read at its gate, and has exactly one
++recorded look in the whole run. (In this run the state is put back between the two steps by
++a write of the environment.) -/
++theorem G3_beneath_twice_three :
++    ∃ s, Reach plainThree s ∧ ∃ (pre mid rest : List Event) (c c' : Nat) (x : St) (N N' : Nat),
++      s.log = pre ++ Event.begin Work.first c' x N' :: (mid ++ Event.begin Work.first c x N :: rest)
++        ∧ c ≠ c'
++        ∧ ∀ Y, Y ∈ [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0],
++                    [0, 2, 0], [1, 2, 0], [2, 2, 0]] →
++            checks plainThree Y = true ∧ Under plainThree Work.first Y
++              ∧ Y ∉ gateList plainThree Work.first ∧ (looksOf Y s.log).length = 1 := by
++  sorry
++
+ /-! ### G4. A stopped observer -/
+ 
+ /-- G4, for a vouch. `Y` checks the work `W`, neither `Y` nor any observer above it does
+@@ -241,8 +305,10 @@
+ begins a cycle stopped holding `w`, records no look after that, and a step then begins with
+ a newest number above `w + FEW * (d / 2 + 1)`. (By `G2_chain` the step rests on a look `T00`
+ recorded before, at a higher number; `T` has since made the numbers fall, and the gate
+-opens on what the work read before `T00` took its vouch back.) No statement is made for a
+-wrong coordinator between `T` and `Y`, or for the word. -/
++opens on what the work read before `T00` took its vouch back.) In this run `T00` is stopped
++twice, and the bound fails for the later stopping only; `G4_needs_above_once` has a run with
++one stopping. For a wrong head with `T` right there is `G4_needs_head_right`. No statement is
++made for the word. -/
+ theorem G4_needs_above :
+     ∃ s, Reach topWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
+       s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
+@@ -250,6 +316,65 @@
+         ∧ w + topWrongTower.few * lagRight (depth topWrongTower [0, 0]) < N := by
+   sorry
+ 
++/-- The same with one stopping. In a tower of two levels in which only `T` does wrong there
++is a run in which `T00` begins a cycle stopped holding `w`, which is its first and only
++stopping in the run, records no look after it, and a step then begins with a newest number
++above `w + FEW * (d / 2 + 1)`. -/
++theorem G4_needs_above_once :
++    ∃ s, Reach topWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ (∀ w', Event.halt [0, 0] w' ∉ mid ∧ Event.halt [0, 0] w' ∉ rest)
++        ∧ w + topWrongTower.few * lagRight (depth topWrongTower [0, 0]) < N := by
++  sorry
++
++/-- G4 needs everybody above `Y` up to `T` to do right, not only `T`. In a tower of two levels
++in which only the head `T0` does wrong and `T` does right, there is a run in which `T00`
++begins a cycle stopped holding `w`, records no look after, and a step then begins with a
++newest number above `w + FEW * (d / 2 + 1)`. -/
++theorem G4_needs_head_right :
++    ∃ s, Reach headWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ w + headWrongTower.few * lagRight (depth headWrongTower [0, 0]) < N := by
++  sorry
++
++/-- G4 needs "no two lives of one observer at once". In a tower of two levels in which nobody
++does wrong and an earlier life of an observer can go on beside its latest (`twoLivesTower`),
++there is a run in which `T00` begins a cycle stopped holding `w`, records no look after, and a
++step then begins with a newest number above `w + FEW * (d / 2 + 1)`. (In the run as given, the
++stopping is recorded by the earlier life of `T00`, after its next life began: the record of a
++stopping does not name the life.) -/
++theorem G4_needs_one_life :
++    ∃ s, Reach twoLivesTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ w + twoLivesTower.few * lagRight (depth twoLivesTower [0, 0]) < N := by
++  sorry
++
++/-- One step of an earlier life is enough to break both the clock and G4. In the same tower
++as `G4_needs_one_life` there is a run in which nothing is started again but `T0`, once, and
++after that its earlier life `0` takes exactly one step. That step lowers the number in
++`T0`'s wave file (so `clock_up` fails without its hypothesis on lives). After that step `T00`,
++a member of `T0`, begins a cycle stopped holding `w` (that stopping is not yet in the record
++when the late step has been taken), records no look after, and a step of the world's work
++begins with a newest number above `w + FEW * (d / 2 + 1)`. -/
++theorem one_late_write :
++    ∃ (as0 as1 as2 : List Action) (s1 s2 s : State),
++      (∀ a, a ∈ as0 ++ as1 ++ as2 →
++          (∀ X, a ≠ Action.restartObs X) ∧ ∀ W o, a ≠ Action.restartWork W o)
++      ∧ (∀ a, a ∈ as1 ++ as2 → ∀ v st pr ab, a ≠ Action.obs [0] 0 v st pr ab)
++      ∧ run twoLivesTower init (as0 ++ Action.restartObs [0] :: as1) = some s1
++      ∧ next twoLivesTower s1 (Action.obs [0] 0 Verdict.right false true true) = some s2
++      ∧ s2.waveF [0] < s1.waveF [0]
++      ∧ run twoLivesTower s2 as2 = some s
++      ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++        s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++          ∧ Event.halt [0, 0] w ∉ s2.log
++          ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++          ∧ w + twoLivesTower.few * lagRight (depth twoLivesTower [0, 0]) < N := by
++  sorry
++
+ /-- G4, "until it is no longer stopped and has looked again". Whatever a step adds to the
+ record, a look `found Y x n` is among it only if the step is the vouch step of a life of `Y`
+ that holds `stopped` false, `prompt` true, `right` equal to `x`, and the wave number `n`.
+@@ -302,8 +427,16 @@
+ from its head does wrong, or at most one observer in all does. This is G2 read the other
+ way, without its bound. It says nothing of a state that was found right once and is put
+ back later: for that there is only the bound of G1 and G2. The state of a step is the state
+-the work read at its gate and read again (`G5_own`); a change that lands after those reads
+-is written over by the step. -/
++the work read at its gate and read again (`G5_own`). Nothing is stated of a change that lands
++after those reads. By reading the source: the step's mark and its last write are written
++over a change to the work file. A change to the world's files or to the answer may be
++written over by the step's writes or may stay, by when it lands (`store` writes only the
++files that differ when it reads them again, and only as far as it gets); one that stays is
++not in the number of the new state. For a step from outside, the world's work reads its last
++answer a second time, puts the answer as it then finds it, changed or not, into the number
++of the new state, and does not write it. Where a change stays, the observers that hold the
++state before then find the new one wrong. In the model what the work keeps is one number, and a
++step writes it with any value, so the model has such steps too. -/
+ theorem G5_never {s : State} (h : Reach P s) {W : Work} {Y : Name} {x : St}
+     (hY : Under P W Y) (hc : checks P Y = true)
+     (hr : ChainRight P Y ∨ (OneWrong P ∧ P.bad Y = false))
+diff -ru -x .lake base/lean/OneAgentGate/Claims.lean one-agent-gate-final/lean/OneAgentGate/Claims.lean
+--- base/lean/OneAgentGate/Claims.lean	2026-11-29 10:47:27.644422501 -0800
++++ one-agent-gate-final/lean/OneAgentGate/Claims.lean	2026-11-29 10:50:58.885194700 -0800
+@@ -84,6 +84,26 @@
+ def thinTower : Params :=
+   { levels := 3, width := 1, few := 5, bad := nobody, overlap := false }
+ 
++/-- A tower of three levels with rings of three and `FEW` = 5, no observer doing wrong: the
++program's own shape at three levels. -/
++def plainThree : Params :=
++  { levels := 3, width := 3, few := 5, bad := nobody, overlap := false }
++
++/-- A tower of four levels with rings of three and `FEW` = 5 in which only `T00` does wrong:
++a member of the head `T0` of the world's tower. -/
++def oneWrongFour : Params :=
++  { levels := 4, width := 3, few := 5, bad := fun X => X == [0, 0], overlap := false }
++
++/-- A tower of two levels with rings of three and `FEW` = 5 in which only the head of the
++world's tower, `T0`, does wrong. `T` does right. -/
++def headWrongTower : Params :=
++  { levels := 2, width := 3, few := 5, bad := fun X => X == [0], overlap := false }
++
++/-- A tower of two levels with rings of three and `FEW` = 5, no observer doing wrong, in which
++an earlier life of an observer can go on beside its latest (spec 6.2). -/
++def twoLivesTower : Params :=
++  { levels := 2, width := 3, few := 5, bad := nobody, overlap := true }
++
+ /-- The looks of observer `Y` in a record. -/
+ def looksOf (Y : Name) (l : List Event) : List Event :=
+   l.filter (fun e => match e with
+diff -ru -x .lake base/lean/OneAgentGate/Proofs/Reader.lean one-agent-gate-final/lean/OneAgentGate/Proofs/Reader.lean
+--- base/lean/OneAgentGate/Proofs/Reader.lean	2026-11-29 10:47:27.538149205 -0800
++++ one-agent-gate-final/lean/OneAgentGate/Proofs/Reader.lean	2026-11-29 10:52:18.286381300 -0800
+@@ -129,4 +129,41 @@
+   obtain ⟨r, hr1, hr2⟩ := gate_from P hq hY hr
+   exact ⟨r, good_found P hc hr2, hr1⟩
+ 
++/-- Steps only add to the record, over a whole run of them. -/
++theorem run_log {s : State} : ∀ (as : List Action) {s2 : State},
++    run P s as = some s2 → ∃ pre, s2.log = pre ++ s.log := by
++  intro as
++  induction as generalizing s with
++  | nil =>
++    intro s2 hr
++    simp only [run, Option.some.injEq] at hr
++    subst hr
++    exact ⟨[], rfl⟩
++  | cons a rest ih =>
++    intro s2 hr
++    simp only [run] at hr
++    split at hr
++    next s3 hs3 =>
++      obtain ⟨p1, h1⟩ := record_grows_step P hs3
++      obtain ⟨p2, h2⟩ := ih hr
++      exact ⟨p2 ++ p1, by rw [h2, h1, List.append_assoc]⟩
++    next => cases hr
++
++/-- A reader that read each file of a gate list at a moment of its own. -/
++theorem reader_reads_reach {s : State} (h : Reach P s) {W : Work} {x : St} {N : Nat}
++    (hread : ∀ Z, Z ∈ gateList P W → ∃ (t : State) (as : List Action), Reach P t
++      ∧ run P t as = some s ∧ (saysF P t Z).st = some x ∧ N ≤ (saysF P t Z).num + P.few) :
++    (∀ Z, Z ∈ gateList P W → P.bad Z = false → ∃ n, N ≤ n + P.few ∧ said P Z x n ∈ s.log)
++      ∧ ∀ Y, Under P W Y → checks P Y = true → ChainRight P Y →
++          ∃ m, Event.found Y x m ∈ s.log ∧ N ≤ m + P.few * lagRight (depth P Y) := by
++  have h1 : ∀ Z, Z ∈ gateList P W → P.bad Z = false →
++      ∃ n, N ≤ n + P.few ∧ said P Z x n ∈ s.log := by
++    intro Z hZ hb
++    obtain ⟨t, as, ht, hrun, hx, hn⟩ := hread Z hZ
++    obtain ⟨pre, hpre⟩ := run_log P as hrun
++    refine ⟨(saysF P t Z).num, hn, ?_⟩
++    rw [hpre]
++    exact List.mem_append_right _ (read_recorded_reach P ht hb hx)
++  exact ⟨h1, fun Y hY hc hr => reader_bound_reach P h h1 hY hc hr⟩
++
+ end OneAgent
+Only in one-agent-gate-final/lean/OneAgentGate/Proofs: RunsMore.lean
+diff -ru -x .lake base/lean/OneAgentGate/Solution.lean one-agent-gate-final/lean/OneAgentGate/Solution.lean
+--- base/lean/OneAgentGate/Solution.lean	2026-11-29 10:47:27.486146339 -0800
++++ one-agent-gate-final/lean/OneAgentGate/Solution.lean	2026-11-29 11:34:33.554553200 -0800
+@@ -14,12 +14,14 @@
+   Proofs/Once.lean     G3
+   Proofs/Clock.lean    the wave as a clock, and what was recorded before a stopping
+   Proofs/Runs.lean     the runs that are shown to exist
++  Proofs/RunsMore.lean the runs added in the last pass: the verifier's six, and one more
+   Proofs/Reader.lean   the extra: a second reader of a gate list
+ -/
+ import OneAgentGate.Proofs.Reader
+ import OneAgentGate.Proofs.Once
+ import OneAgentGate.Proofs.Clock
+ import OneAgentGate.Proofs.Runs
++import OneAgentGate.Proofs.RunsMore
+ 
+ set_option linter.unusedVariables false
+ set_option linter.unusedSimpArgs false
+@@ -123,6 +125,24 @@
+     ∃ m, Event.found Y x m ∈ s.log ∧ N ≤ m + P.few * lagRight (depth P Y) := by
+   exact reader_bound_reach P h hread hY hc hr
+ 
++/-- A reader that reads a gate list one file at a time, at moments of its own, as
++`vouched_number` does for `world_seen` and `world_vouches`. Suppose that for every observer
++`Z` of the gate list of `W` there is a state `t` of the run, with `s` reached from `t` by
++the steps `as`, in which the file read as what `Z` says names `x` with a number no more than
++`FEW` behind `N`. Then in `s`, after the last of those reads or at it, the record holds for
++every such `Z` that does right its word (or look) of `x` with such a number; and every
++observer `Y` that checks `W`, does right and has nobody doing wrong on the way down to it
++found `x` right in a look with a number `m`, `N ≤ m + FEW * (d / 2 + 1)`. Nothing is said of
++whether the reader read those words before, of a mark on the work file, or of an observer
++with someone doing wrong above it. -/
++theorem reader_reads {s : State} (h : Reach P s) {W : Work} {x : St} {N : Nat}
++    (hread : ∀ Z, Z ∈ gateList P W → ∃ (t : State) (as : List Action), Reach P t
++      ∧ run P t as = some s ∧ (saysF P t Z).st = some x ∧ N ≤ (saysF P t Z).num + P.few) :
++    (∀ Z, Z ∈ gateList P W → P.bad Z = false → ∃ n, N ≤ n + P.few ∧ said P Z x n ∈ s.log)
++      ∧ ∀ Y, Under P W Y → checks P Y = true → ChainRight P Y →
++          ∃ m, Event.found Y x m ∈ s.log ∧ N ≤ m + P.few * lagRight (depth P Y) := by
++  exact reader_reads_reach P h hread
++
+ /-! ### What the wave numbers are worth -/
+ 
+ /-- While `X` and every observer above it, up to and with `T`, do not do wrong, and no
+@@ -179,6 +199,35 @@
+         ∧ ∀ m, Event.found [0, 0] x m ∈ rest → m + plainTower.few = N := by
+   exact tight_run
+ 
++/-- The bound of G1 is reached at depth 2. In a tower of three levels with rings of three,
++`FEW` = 5 and no fault, there is a run with a step from `x` in which every look of `T000`
++(two levels below the head `T0`) that found `x` right has a number exactly
++`FEW * (2 / 2 + 1)`, that is `2 * FEW`, below `N`; and there is such a look. -/
++theorem G1_tight_three :
++    ∃ s, Reach plainThree s ∧ ∃ (c : Nat) (x : St) (N : Nat) (rest : List Event),
++      s.log = Event.begin Work.first c x N :: rest
++        ∧ (∃ m, Event.found [0, 0, 0] x m ∈ rest)
++        ∧ ∀ m, Event.found [0, 0, 0] x m ∈ rest →
++            m + plainThree.few * lagRight (depth plainThree [0, 0, 0]) = N := by
++  exact tight_three_run
++
++/-- The bound of `G2_one` is reached at depth 3. In a tower of four levels with rings of
++three and `FEW` = 5 in which only `T00` does wrong (so at most one observer does), there is a
++run with a step from `x` in which every look of `T0000` (three levels below the head `T0`,
++with `T00` on the way down to it) that found `x` right has a number exactly
++`FEW * lagOne 3`, that is `3 * FEW`, below `N`; and there is such a look. Here the bound of
++`G2_past`, with `T00` one level below the head, is the same. -/
++theorem G2_one_tight_four :
++    OneWrong oneWrongFour
++      ∧ lagPast (depth oneWrongFour [0, 0, 0, 0]) (depth oneWrongFour [0, 0])
++          = lagOne (depth oneWrongFour [0, 0, 0, 0])
++      ∧ ∃ s, Reach oneWrongFour s ∧ ∃ (c : Nat) (x : St) (N : Nat) (rest : List Event),
++        s.log = Event.begin Work.first c x N :: rest
++          ∧ (∃ m, Event.found [0, 0, 0, 0] x m ∈ rest)
++          ∧ ∀ m, Event.found [0, 0, 0, 0] x m ∈ rest →
++              m + oneWrongFour.few * lagOne (depth oneWrongFour [0, 0, 0, 0]) = N := by
++  exact tight_four_run
++
+ /-! ### G3. No word twice -/
+ 
+ /-- G3. A work process never opens its gate on a write of a vouch or word, by an observer
+@@ -210,6 +259,22 @@
+         ∧ c ≠ c' ∧ (looksOf [0, 0, 0] s.log).length = 1 := by
+   exact thin_run
+ 
++/-- The same in the program's own shape. In a tower of three levels with rings of three,
++`FEW` = 5 and no fault, there is a run in which the world's work begins two steps from one
++state, in two cycles, and each of the nine members of the rings at the bottom of the world's
++tower, `T000` to `T022`, checks that work, is not read at its gate, and has exactly one
++recorded look in the whole run. (In this run the state is put back between the two steps by
++a write of the environment.) -/
++theorem G3_beneath_twice_three :
++    ∃ s, Reach plainThree s ∧ ∃ (pre mid rest : List Event) (c c' : Nat) (x : St) (N N' : Nat),
++      s.log = pre ++ Event.begin Work.first c' x N' :: (mid ++ Event.begin Work.first c x N :: rest)
++        ∧ c ≠ c'
++        ∧ ∀ Y, Y ∈ [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0],
++                    [0, 2, 0], [1, 2, 0], [2, 2, 0]] →
++            checks plainThree Y = true ∧ Under plainThree Work.first Y
++              ∧ Y ∉ gateList plainThree Work.first ∧ (looksOf Y s.log).length = 1 := by
++  exact three_twice_run
++
+ /-! ### G4. A stopped observer -/
+ 
+ /-- G4, for a vouch. `Y` checks the work `W`, neither `Y` nor any observer above it does
+@@ -257,8 +322,10 @@
+ begins a cycle stopped holding `w`, records no look after that, and a step then begins with
+ a newest number above `w + FEW * (d / 2 + 1)`. (By `G2_chain` the step rests on a look `T00`
+ recorded before, at a higher number; `T` has since made the numbers fall, and the gate
+-opens on what the work read before `T00` took its vouch back.) No statement is made for a
+-wrong coordinator between `T` and `Y`, or for the word. -/
++opens on what the work read before `T00` took its vouch back.) In this run `T00` is stopped
++twice, and the bound fails for the later stopping only; `G4_needs_above_once` has a run with
++one stopping. For a wrong head with `T` right there is `G4_needs_head_right`. No statement is
++made for the word. -/
+ theorem G4_needs_above :
+     ∃ s, Reach topWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
+       s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
+@@ -266,6 +333,65 @@
+         ∧ w + topWrongTower.few * lagRight (depth topWrongTower [0, 0]) < N := by
+   exact g4_run
+ 
++/-- The same with one stopping. In a tower of two levels in which only `T` does wrong there
++is a run in which `T00` begins a cycle stopped holding `w`, which is its first and only
++stopping in the run, records no look after it, and a step then begins with a newest number
++above `w + FEW * (d / 2 + 1)`. -/
++theorem G4_needs_above_once :
++    ∃ s, Reach topWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ (∀ w', Event.halt [0, 0] w' ∉ mid ∧ Event.halt [0, 0] w' ∉ rest)
++        ∧ w + topWrongTower.few * lagRight (depth topWrongTower [0, 0]) < N := by
++  exact g4_once_run
++
++/-- G4 needs everybody above `Y` up to `T` to do right, not only `T`. In a tower of two levels
++in which only the head `T0` does wrong and `T` does right, there is a run in which `T00`
++begins a cycle stopped holding `w`, records no look after, and a step then begins with a
++newest number above `w + FEW * (d / 2 + 1)`. -/
++theorem G4_needs_head_right :
++    ∃ s, Reach headWrongTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ w + headWrongTower.few * lagRight (depth headWrongTower [0, 0]) < N := by
++  exact head_wrong_run
++
++/-- G4 needs "no two lives of one observer at once". In a tower of two levels in which nobody
++does wrong and an earlier life of an observer can go on beside its latest (`twoLivesTower`),
++there is a run in which `T00` begins a cycle stopped holding `w`, records no look after, and a
++step then begins with a newest number above `w + FEW * (d / 2 + 1)`. (In the run as given, the
++stopping is recorded by the earlier life of `T00`, after its next life began: the record of a
++stopping does not name the life.) -/
++theorem G4_needs_one_life :
++    ∃ s, Reach twoLivesTower s ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++      s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++        ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++        ∧ w + twoLivesTower.few * lagRight (depth twoLivesTower [0, 0]) < N := by
++  exact two_lives_run
++
++/-- One step of an earlier life is enough to break both the clock and G4. In the same tower
++as `G4_needs_one_life` there is a run in which nothing is started again but `T0`, once, and
++after that its earlier life `0` takes exactly one step. That step lowers the number in
++`T0`'s wave file (so `clock_up` fails without its hypothesis on lives). After that step `T00`,
++a member of `T0`, begins a cycle stopped holding `w` (that stopping is not yet in the record
++when the late step has been taken), records no look after, and a step of the world's work
++begins with a newest number above `w + FEW * (d / 2 + 1)`. -/
++theorem one_late_write :
++    ∃ (as0 as1 as2 : List Action) (s1 s2 s : State),
++      (∀ a, a ∈ as0 ++ as1 ++ as2 →
++          (∀ X, a ≠ Action.restartObs X) ∧ ∀ W o, a ≠ Action.restartWork W o)
++      ∧ (∀ a, a ∈ as1 ++ as2 → ∀ v st pr ab, a ≠ Action.obs [0] 0 v st pr ab)
++      ∧ run twoLivesTower init (as0 ++ Action.restartObs [0] :: as1) = some s1
++      ∧ next twoLivesTower s1 (Action.obs [0] 0 Verdict.right false true true) = some s2
++      ∧ s2.waveF [0] < s1.waveF [0]
++      ∧ run twoLivesTower s2 as2 = some s
++      ∧ ∃ (mid rest : List Event) (c : Nat) (x : St) (N w : Nat),
++        s.log = Event.begin Work.first c x N :: (mid ++ Event.halt [0, 0] w :: rest)
++          ∧ Event.halt [0, 0] w ∉ s2.log
++          ∧ (∀ (y : St) (m : Nat), Event.found [0, 0] y m ∉ mid)
++          ∧ w + twoLivesTower.few * lagRight (depth twoLivesTower [0, 0]) < N := by
++  exact late_run
++
+ /-- G4, "until it is no longer stopped and has looked again". Whatever a step adds to the
+ record, a look `found Y x n` is among it only if the step is the vouch step of a life of `Y`
+ that holds `stopped` false, `prompt` true, `right` equal to `x`, and the wave number `n`.
+@@ -319,8 +445,16 @@
+ from its head does wrong, or at most one observer in all does. This is G2 read the other
+ way, without its bound. It says nothing of a state that was found right once and is put
+ back later: for that there is only the bound of G1 and G2. The state of a step is the state
+-the work read at its gate and read again (`G5_own`); a change that lands after those reads
+-is written over by the step. -/
++the work read at its gate and read again (`G5_own`). Nothing is stated of a change that lands
++after those reads. By reading the source: the step's mark and its last write are written
++over a change to the work file. A change to the world's files or to the answer may be
++written over by the step's writes or may stay, by when it lands (`store` writes only the
++files that differ when it reads them again, and only as far as it gets); one that stays is
++not in the number of the new state. For a step from outside, the world's work reads its last
++answer a second time, puts the answer as it then finds it, changed or not, into the number
++of the new state, and does not write it. Where a change stays, the observers that hold the
++state before then find the new one wrong. In the model what the work keeps is one number, and a
++step writes it with any value, so the model has such steps too. -/
+ theorem G5_never {s : State} (h : Reach P s) {W : Work} {Y : Name} {x : St}
+     (hY : Under P W Y) (hc : checks P Y = true)
+     (hr : ChainRight P Y ∨ (OneWrong P ∧ P.bad Y = false))
+diff -ru -x .lake base/lean/comparator.json one-agent-gate-final/lean/comparator.json
+--- base/lean/comparator.json	2026-11-29 10:47:27.715359384 -0800
++++ one-agent-gate-final/lean/comparator.json	2026-11-29 10:54:04.225692400 -0800
+@@ -29,11 +29,19 @@
+         "OneAgent.G5_never",
+         "OneAgent.G5_own",
+         "OneAgent.G5_reads",
+-        "OneAgent.G6_edge"
++        "OneAgent.G6_edge",
++        "OneAgent.reader_reads",
++        "OneAgent.G1_tight_three",
++        "OneAgent.G2_one_tight_four",
++        "OneAgent.G3_beneath_twice_three",
++        "OneAgent.G4_needs_above_once",
++        "OneAgent.G4_needs_head_right",
++        "OneAgent.G4_needs_one_life",
++        "OneAgent.one_late_write"
+     ],
+     "permitted_axioms": [
+         "propext",
+         "Quot.sound",
+         "Classical.choice"
+     ]
+-}
+\ No newline at end of file
++}
+diff -ru -x .lake base/lean/tools/make_solution.py one-agent-gate-final/lean/tools/make_solution.py
+--- base/lean/tools/make_solution.py	2026-11-29 10:47:27.763260572 -0800
++++ one-agent-gate-final/lean/tools/make_solution.py	2026-11-29 10:54:03.992639100 -0800
+@@ -70,6 +70,14 @@
+   simpa [QOwn] using hq""",
+     "G5_reads": "exact reads_step P hs",
+     "G6_edge": "exact edge_run",
++    "reader_reads": "exact reader_reads_reach P h hread",
++    "G1_tight_three": "exact tight_three_run",
++    "G2_one_tight_four": "exact tight_four_run",
++    "G3_beneath_twice_three": "exact three_twice_run",
++    "G4_needs_above_once": "exact g4_once_run",
++    "G4_needs_head_right": "exact head_wrong_run",
++    "G4_needs_one_life": "exact two_lives_run",
++    "one_late_write": "exact late_run",
+ }
+ 
+ HEADER = """/-
+@@ -88,12 +96,14 @@
+   Proofs/Once.lean     G3
+   Proofs/Clock.lean    the wave as a clock, and what was recorded before a stopping
+   Proofs/Runs.lean     the runs that are shown to exist
++  Proofs/RunsMore.lean the runs added in the last pass: the verifier's six, and one more
+   Proofs/Reader.lean   the extra: a second reader of a gate list
+ -/
+ import OneAgentGate.Proofs.Reader
+ import OneAgentGate.Proofs.Once
+ import OneAgentGate.Proofs.Clock
+ import OneAgentGate.Proofs.Runs
++import OneAgentGate.Proofs.RunsMore
+ 
+ set_option linter.unusedVariables false
+ set_option linter.unusedSimpArgs false

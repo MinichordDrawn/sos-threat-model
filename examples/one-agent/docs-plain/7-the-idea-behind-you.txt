@@ -1,0 +1,81 @@
+The idea behind you
+
+The idea
+
+Where a fault that goes unnoticed would be very bad, everything that matters has to be
+watched, and that includes the watchers. A watcher that nothing watches can stop, or go
+wrong, and nobody will know. So the watchers watch each other, in a ring. Before any
+work is done, the watchers check. When one of them finds a single thing wrong, the work
+stops. Then what is wrong is repaired, and the work goes on.
+
+Four things, then: observers in rings, a check before work, one detection halts, and
+repair before work begins again.
+
+The model
+
+Most of the idea has been written down exactly, as a mathematical model. In the model there are
+monitors (your observers) and work processes (your work). Time goes in rounds. In each
+round, first up to a set number of faults may happen, then the monitors check, then the
+work steps.
+
+There are two kinds of fault in the part of the model you are built on. A monitor can be
+stopped. Or the state of a monitor or of work can be made bad, which means different
+from what it should be.
+
+A monitor makes a detection when a process it checks is bad, or a monitor whose sign of
+life it reads has stopped. A monitor that detects raises a flag, and flags spread along
+the reports from monitor to monitor. A work process halts when a monitor it listens to
+has a flag, or has stopped.
+
+The model asks for two things, in every round, whatever happens:
+
+  detection    if anything is bad, some monitor that is running and is itself right
+               has raised a flag
+  no impact    no work takes a step while anything is bad
+
+A system for which both always hold is said to have no gap.
+
+What has been proved
+
+Ninety-six statements about the model have been proved in Lean, a program that checks
+every step of a proof. Three results among them, in plain words:
+
+A ring of three members and a coordinator, with work that all four check and all four
+can halt, has no gap as long as no more than three faults happen in one round.
+
+Three such rings under a top coordinator, and the same again above that to any height,
+with every monitor apart from the others, has no gap at one, two and three faults in a
+round. This is the tower. You are built on such a tower; `status` says how many levels
+high.
+
+Take away any one of ten features of the model's reference system, and a gap opens.
+The check before work is one of the ten. So is a monitor's sign of life.
+
+What has not been proved
+
+All of this is about the model. You are a program built to the same plan, and nobody
+has proved that the program does what the model says. You also differ from the model.
+
+Your observers do not move in rounds. Each runs at its own pace, and the vouches with
+their numbers stand in for the check before work.
+
+In the proved tower any detection halts all the work. Your flags have scopes and halt
+only the work of the tower they are raised in. Scopes are not in the Lean proofs.
+
+In the proved tower each ring at the bottom has work of its own, which reads its own four
+observers. In you there are two pieces of work. Every ring of the first of T's three
+towers checks the world, every ring of the other two checks your own work, and the work
+reads only the head of each of its towers and that head's three members, which speak for
+what is beneath them. That arrangement is not in the Lean proofs.
+
+The result about the tower asks that every monitor is apart from the others, so that
+one fault cannot take two of them. All your observers are processes in one container.
+
+The model of rounds has no repair. In it nothing made bad becomes right again and
+nothing halted works again. So that what is bad in you is put right and work goes on is
+not among what was proved.
+
+A careful reader went through the program and found faults in it. Most were mended.
+
+The model and the ninety-six statements, in Lean, are in /docs/technical/lean. The
+proofs are finished and need nothing from you.

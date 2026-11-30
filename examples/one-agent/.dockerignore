@@ -1,0 +1,9 @@
+# What the image is built from: the tower's binary, the seed, the library and the shelf.
+*
+!seed
+!library
+!wikipedia
+!docs
+!tower/target/x86_64-unknown-linux-musl/release/tower
+# These say what the place is for. The world begins without them.
+library/about
