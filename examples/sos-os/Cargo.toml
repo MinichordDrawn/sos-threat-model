@@ -1,0 +1,57 @@
+# SOS OS. The lints of standards.md are set here, once, and every crate takes them.
+# Boot, the library for the machine, the four kernels, write and user have their own tables,
+# which allow unsafe code and repeat the rest.
+
+[workspace]
+resolver = "2"
+members = [
+    "types", "rules", "parts", "period", "sim", "console", "kernel", "write", "pages", "clock",
+    "user", "machine", "boot", "hart-kernels", "against",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+warnings = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+
+# The optimised build, which `cargo kernel` runs: the checks of arithmetic are kept, so
+# an overflow stops the kernel in this build as it does in the unoptimised one.
+[profile.release]
+overflow-checks = true
+
+# The user programs' build: small, with the checks of arithmetic kept (`spaces.md`, "Code
+# and page tables become real"). `cargo user`, in `.cargo/config.toml`, names it, and the
+# optimised kernel's build runs `cargo user`. Small, so
+# that each image fits a user domain's code pages, which the link holds it to; the whole
+# program optimised as one unit, so the code of the crates it uses is cut down with it; and
+# an overflow in arithmetic still panics, which in a program ends the piece as a fault.
+[profile.user]
+inherits = "release"
+opt-level = "z"
+overflow-checks = true
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The user programs' build for the unoptimised kernel: `user` with debug assertions on, as
+# the unoptimised kernels have them, and nothing else changed. Debug assertions choose the
+# clock a program takes its time from (`clock`'s `THIS_BUILD`), so the programs and the
+# kernels of one build run by one clock (`records/briefs/87`). `cargo user-dev` names it,
+# and the unoptimised kernel's build runs `cargo user-dev`.
+[profile.user-dev]
+inherits = "user"
+debug-assertions = true

@@ -1,0 +1,31 @@
+[package]
+name = "sos-write"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# The workspace's lints, repeated, with the one difference `standards.md` allows: this is
+# one of the crates that may hold `unsafe`, for its one routine. Two lints are added to
+# hold what it holds, as in the kernel: every `unsafe` block says why it is sound, and
+# does one unsafe thing.
+[lints.rust]
+unsafe_code = "allow"
+missing_docs = "deny"
+warnings = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+
+# The tests' way to make pages of memory the host owns, `Shared::over`, for other crates'
+# tests: turned on only by their `[dev-dependencies]`, so it is built for tests on the host
+# and never for the machine. It adds a way to make a `Shared` and turns no check off.
+[features]
+host = []

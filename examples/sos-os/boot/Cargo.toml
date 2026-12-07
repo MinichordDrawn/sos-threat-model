@@ -1,0 +1,46 @@
+[package]
+name = "sos-boot"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Boot uses the library of plain logic, `sos-kernel`, and the library for the machine,
+# `sos-machine`, as the four kernels do, and the crates it reaches the pages through.
+[dependencies]
+sos-types = { path = "../types" }
+sos-parts = { path = "../parts" }
+sos-pages = { path = "../pages" }
+sos-kernel = { path = "../kernel" }
+sos-machine = { path = "../machine" }
+
+# The build takes from the library the layout the linker's numbers are written from, which
+# image goes in which pages, and the checks of the program's sources; and from `parts` the
+# pages.
+[build-dependencies]
+sos-parts = { path = "../parts" }
+sos-kernel = { path = "../kernel" }
+sos-clock = { path = "../clock" }
+
+# The package's tests hold the build's own modules, `build/`, which take the clock as the
+# build does.
+[dev-dependencies]
+sos-clock = { path = "../clock" }
+
+# The workspace's lints, repeated, with the one difference `standards.md` allows: a crate of
+# the kernel's may hold `unsafe`. Two lints are added to hold what it holds: every `unsafe`
+# block says why it is sound, and does one unsafe thing.
+[lints.rust]
+unsafe_code = "allow"
+missing_docs = "deny"
+warnings = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"

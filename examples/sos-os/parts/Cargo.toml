@@ -1,0 +1,12 @@
+[package]
+name = "sos-parts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sos-types = { path = "../types" }
+sos-rules = { path = "../rules" }
+
+[lints]
+workspace = true

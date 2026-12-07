@@ -1,0 +1,17 @@
+[package]
+name = "sos-against"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sos-types = { path = "../types" }
+sos-parts = { path = "../parts" }
+sos-period = { path = "../period" }
+sos-clock = { path = "../clock" }
+sos-kernel = { path = "../kernel" }
+sos-sim = { path = "../sim" }
+sos-console = { path = "../console" }
+
+[lints]
+workspace = true

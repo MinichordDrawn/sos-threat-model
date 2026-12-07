@@ -1,0 +1,27 @@
+[package]
+name = "sos-kernel"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sos-types = { path = "../types" }
+sos-parts = { path = "../parts" }
+sos-period = { path = "../period" }
+sos-write = { path = "../write" }
+sos-pages = { path = "../pages" }
+sos-clock = { path = "../clock" }
+
+# The tests take the pages' double, `fake`, from the crate that holds the pages.
+[dev-dependencies]
+sos-pages = { path = "../pages", features = ["fake"] }
+
+# The build writes, from `parts`, the entries of every user domain's first table that
+# `first_table` compares. It starts no other build.
+[build-dependencies]
+sos-parts = { path = "../parts" }
+
+# The library holds no `unsafe`: it takes the workspace's lints, which forbid it. The
+# machine's code, which needs it, is in the programs that use the library.
+[lints]
+workspace = true

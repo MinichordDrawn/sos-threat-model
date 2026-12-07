@@ -1,0 +1,23 @@
+[package]
+name = "sos-pages"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sos-parts = { path = "../parts" }
+sos-period = { path = "../period" }
+sos-write = { path = "../write" }
+
+[dev-dependencies]
+sos-types = { path = "../types" }
+sos-write = { path = "../write", features = ["host"] }
+
+# The tests' double, `fake`, for other crates' tests: turned on only by their
+# `[dev-dependencies]`, so it is built for tests on the host and never for the machine. It
+# adds a type, and `write`'s way to make pages of the host's memory, and turns no check off.
+[features]
+fake = ["sos-write/host"]
+
+[lints]
+workspace = true

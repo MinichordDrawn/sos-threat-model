@@ -7,7 +7,8 @@ This kit is free to use, share and adapt, with credit. It is licensed in three p
    examples/, model-check/ and lean-proof/, the .json, .jsonl, .txt, .out and .log result
    files under model-check/, the texts under examples/one-agent/docs-plain/, library/ and
    seed/, the records under examples/one-agent/lean/records/, and the pictures
-   examples/one-spider/one-spider.png and examples/one-agent/one-agent.png) are licensed
+   examples/one-spider/one-spider.png, examples/one-agent/one-agent.png and
+   examples/sos-os/sos-os.png) are licensed
    under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
    https://creativecommons.org/licenses/by/4.0/
 
@@ -24,8 +25,9 @@ This kit is free to use, share and adapt, with credit. It is licensed in three p
    examples/*/rebuild-source.sh, every .py, .lean, .tla and .cfg file under model-check/, every
    .lean, .py, .toml and .json file under lean-proof/, with its lean-toolchain file, and
    every .rs, .js, .py, .html, .toml, .lock, .lean and .json file under
-   examples/one-spider/ and examples/one-agent/, with their lean-toolchain files, and
-   examples/one-agent/tower/Dockerfile) are licensed under the MIT licence:
+   examples/one-spider/ and examples/one-agent/, with their lean-toolchain files,
+   examples/one-agent/tower/Dockerfile, and every .rs, .toml, .lock and .ld file under
+   examples/sos-os/) are licensed under the MIT licence:
 
    Permission is hereby granted, free of charge, to any person obtaining a copy of this
    software and associated documentation files (the "Software"), to deal in the Software

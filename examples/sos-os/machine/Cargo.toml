@@ -1,0 +1,36 @@
+[package]
+name = "sos-machine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# What boot and the four kernels both need of the machine uses the library of plain logic,
+# `sos-kernel`, reaches the pages through `pages`, and takes from `parts` how many bytes a
+# drain asks the firmware for.
+[dependencies]
+sos-kernel = { path = "../kernel" }
+sos-pages = { path = "../pages" }
+sos-parts = { path = "../parts" }
+
+# The build takes from the library the checks of its sources. It builds nothing.
+[build-dependencies]
+sos-kernel = { path = "../kernel" }
+
+# The workspace's lints, repeated, with the one difference `standards.md` allows a crate of
+# the kernel's: it may hold `unsafe`. Two lints are added to hold what it holds: every
+# `unsafe` block says why it is sound, and does one unsafe thing.
+[lints.rust]
+unsafe_code = "allow"
+missing_docs = "deny"
+warnings = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"

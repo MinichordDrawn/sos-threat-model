@@ -1,0 +1,31 @@
+# The aliases: `cargo console` starts the console on the simulator, `cargo kernel` builds
+# boot, with the four kernels and the user programs in it, for the machine, optimised, and
+# runs it in the emulator, `cargo kernel-dev` does the same with the unoptimised builds, and
+# `cargo user` builds the eleven user programs for the machine, by the workspace's profile
+# `user`, each an ELF file in `target/riscv64imac-unknown-none-elf/user/`; `cargo user-dev`
+# builds them by `user-dev`, which is `user` with debug assertions on, into `user-dev/`.
+# Boot's build runs `cargo user` and `cargo hart-kernels`, or `cargo user-dev` and `cargo
+# hart-kernels-dev`, itself, each in a folder of its own, handed the period it was built
+# with, lays each image's loaded bytes as a flat file, and its link puts each in its
+# domain's code pages, so `cargo kernel` needs nothing built before it. Every build takes the
+# period from the variable SOS_PERIOD, a preset's name or a whole number of milliseconds,
+# which only the clock reads: unset, it is the preset `cautious`, the lengths measured on the
+# first host, a period of 0.45 s optimised and 1.313 s unoptimised; `fast` is the optimised
+# build's lengths measured to hold on a faster second host, a period of 0.1429 s
+# (`clock/README.md`).
+[alias]
+console = "run --quiet --package sos-console"
+kernel = "run --quiet --release --package sos-boot --target riscv64imac-unknown-none-elf"
+kernel-dev = "run --quiet --package sos-boot --target riscv64imac-unknown-none-elf"
+user = "build --package sos-user --bins --target riscv64imac-unknown-none-elf --profile user"
+user-dev = "build --package sos-user --bins --target riscv64imac-unknown-none-elf --profile user-dev"
+hart-kernels = "build --package sos-hart-kernels --bins --target riscv64imac-unknown-none-elf --release"
+hart-kernels-dev = "build --package sos-hart-kernels --bins --target riscv64imac-unknown-none-elf"
+
+# How a program built for the machine is run: in QEMU's virt machine, with four harts, 1280
+# megabytes, twenty blocks of 64: the nineteen that hold pages, the twelve and the program's
+# seven, and one more, at whose top the firmware puts the machine's description (`harts.md`,
+# "A stray write, on four harts"; `records/briefs/73`, `80` and `133`), and no display, on the firmware QEMU ships, OpenSBI. Cargo
+# adds the kernel's file after `-kernel`.
+[target.riscv64imac-unknown-none-elf]
+runner = "qemu-system-riscv64 -machine virt -smp 4 -m 1280M -nographic -bios default -kernel"

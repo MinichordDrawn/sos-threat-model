@@ -1,0 +1,12 @@
+[package]
+name = "sos-clock"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sos-types = { path = "../types" }
+sos-period = { path = "../period" }
+
+[lints]
+workspace = true
